@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -34,6 +34,11 @@ assert.strictEqual(sandbox.dailyShouldResumeSession(true, true, false), false,
   'must not resume while the document is hidden');
 assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, true), false,
   'must not resume a completed daily session');
+
+const partial = { courseTimeSpent: { animals: 125, fruit: 75 },
+  historyRecordedCourseTime: { animals: 60 } };
+assert.strictEqual(sandbox.dailyUnreportedTotalSeconds(partial), 140,
+  'parent report must include unfinished session time but exclude already recorded time');
 
 const staleTimer = { startedAt: 123456, timeSpent: 90 };
 sandbox.dailyClearStaleTimer(staleTimer);
