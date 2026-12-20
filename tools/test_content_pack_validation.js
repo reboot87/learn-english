@@ -18,6 +18,15 @@ const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.
 sandbox.validatePack(v1);
 sandbox.validatePack(v2);
 console.log('PASS: valid v1 and v2 content packs');
+const shortV1 = JSON.parse(JSON.stringify(v1));
+shortV1.courses[0].words = shortV1.courses[0].words.slice(0, 2);
+assert.throws(() => sandbox.validatePack(shortV1), undefined,
+  'reject v1 courses with fewer than three words for the daily flow');
+const shortV2 = JSON.parse(JSON.stringify(v2));
+shortV2.courses[0].words = shortV2.courses[0].words.slice(0, 2);
+assert.throws(() => sandbox.validatePack(shortV2), undefined,
+  'reject v2 courses with fewer than three words for the daily flow');
+
 const unsafeV1 = JSON.parse(JSON.stringify(v1));
 unsafeV1.courses[0].words[0][1] = '<img src=x>';
 assert.throws(() => sandbox.validatePack(unsafeV1), undefined, 'reject markup in v1 content');
