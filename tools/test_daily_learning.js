@@ -4,6 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert');
 const html = fs.readFileSync('index.html', 'utf8');
+const product = fs.readFileSync('assets/js/product-completion.js', 'utf8');
 
 function extract(name) {
   const marker = `function ${name}(`;
@@ -17,11 +18,44 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
-  '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
+function extractProduct(name) {
+  const marker = `function ${name}(`;
+  const start = product.indexOf(marker);
+  assert(start >= 0, `missing product helper ${name}`);
+  const signatureEnd = product.indexOf('){', start);
+  assert(signatureEnd >= 0, 'missing helper body for ' + name);
+  const brace = signatureEnd + 1;
+  let depth = 0;
+  for (let i = brace; i < product.length; i++) {
+    if (product[i] === '{') depth++;
+    if (product[i] === '}' && --depth === 0) return product.slice(start, i + 1);
+  }
+  throw new Error(`unterminated product helper ${name}`);
+}
+
+const source = [extractProduct('dailyHistoryWindow'), extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
+  '\nglobalThis.dailyHistoryWindow=dailyHistoryWindow;globalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
+
+const weekRows = [
+  {date:'2026-12-14',completed:true},
+  {date:'2026-12-15',completed:true},
+  {date:'2026-12-18',completed:true},
+  {date:'2026-12-18',completed:true},
+  {date:'2026-12-21',completed:false},
+  {date:'2026-12-21',completed:true},
+  {date:'2026-12-22',completed:true}
+];
+assert.deepStrictEqual(Array.from(sandbox.dailyHistoryWindow(weekRows,'2026-12-21',7)).sort(),
+  ['2026-12-15','2026-12-18','2026-12-21'],
+  'seven-day report includes today and previous six calendar dates, deduplicated');
+assert.deepStrictEqual(Array.from(sandbox.dailyHistoryWindow([
+  {date:'2026-12-25',completed:true},{date:'2026-12-26',completed:true},
+  {date:'2027-01-01',completed:true}
+],'2027-01-01',7)).sort(),['2026-12-26','2027-01-01'],
+  'calendar window crosses month and year boundaries');
 
 assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'home'), true);
 assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'parent'), true);
