@@ -81,6 +81,8 @@ const activeWorldMission=product.slice(product.indexOf('function worldMission'),
 assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
 assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
 assert(activeWorldMission.includes('v2Save();window.LERefreshParentReport?.()'), 'correct world answers must refresh parent report after updating quiz totals');
+const worldFinalization=activeWorldMission.slice(activeWorldMission.indexOf('if(round===3)'));
+assert(worldFinalization.includes('v2Save();window.LERefreshParentReport?.()'), 'one-time world rewards must refresh the parent report snapshot');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
