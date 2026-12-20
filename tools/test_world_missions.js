@@ -77,11 +77,13 @@ assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'story'
 assert.strictEqual(savedWorld['forest:rabbit'].completedAt,500);
 assert.strictEqual(savedWorld['story:pack_one_story'].completedAt,700,'imported story progress must use a pack-qualified stable ID');
 assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time three-star completion reward');
-const storyHistory=[];
-assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyHistory,'pack_one_story',800),true,'first imported-story completion grants one reward');
-assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyHistory,'pack_one_story',900),false,'re-reading an imported story must not grant duplicate stars');
-assert.strictEqual(productSandbox.productWorldStoryCompleted(storyHistory,'pack_one_story'),true);
-assert.strictEqual(productSandbox.productWorldCompletionCount({},'story',[importedMission],storyHistory),1,'completed imported stories appear in world progress');
+const storyHistory=[],storyProgress={};
+assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyProgress,storyHistory,'pack_one_story',800),true,'first imported-story completion grants one reward');
+assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyProgress,storyHistory,'pack_one_story',900),false,'re-reading an imported story must not grant duplicate stars');
+assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story'),true);
+storyHistory.length=0;
+assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story'),true,'reward protection must survive bounded recent-history trimming');
+assert.strictEqual(productSandbox.productWorldCompletionCount(storyProgress,'story',[importedMission],storyHistory),1,'completed imported stories appear in world progress');
 
 const activeWorldMission=product.slice(product.indexOf('function worldMission'),product.indexOf('// Preserve world routes'));
 assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
