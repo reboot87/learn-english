@@ -33,11 +33,16 @@ function extractProduct(name) {
   throw new Error(`unterminated product helper ${name}`);
 }
 
-const source = [extractProduct('dailyHistoryWindow'), extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
-  '\nglobalThis.dailyHistoryWindow=dailyHistoryWindow;globalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
+const source = [extractProduct('dailyHistoryWindow'), extract('dailyMergeHomeProgress'), extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
+  '\nglobalThis.dailyHistoryWindow=dailyHistoryWindow;globalThis.dailyMergeHomeProgress=dailyMergeHomeProgress;globalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
+
+assert.deepStrictEqual(Array.from(sandbox.dailyMergeHomeProgress(['rabbit'],[{id:'rabbit'},{id:'duck'},'bird','duck'])),['rabbit','duck','bird'],
+  'daily completion must merge target words into home progress without duplicates');
+assert.deepStrictEqual(Array.from(sandbox.dailyMergeHomeProgress(null,['apple'])),['apple'],
+  'home progress migration must handle an empty legacy list');
 
 const weekRows = [
   {date:'2026-12-14',completed:true},
