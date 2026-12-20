@@ -21,10 +21,13 @@ vm.createContext(sandbox);
 vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
-  extract('leRecordQuizAttempt')+'\n'+
-  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;',
+  extract('leRecordQuizAttempt'), extract('leSyncMasteredList')+'\n'+
+  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;',
   sandbox
 );
+const mastered=sandbox.leSyncMasteredList(['legacy','rabbit'],{rabbit:{box:2},duck:{box:3},cat:{box:0}});
+assert.deepStrictEqual(mastered.sort(),['duck','legacy'],
+  'only three-consecutive-correct words remain mastered; old entries without a mastery record are preserved');
 const quizStats={quizTotal:0,quizCorrect:0};
 sandbox.leRecordQuizAttempt(quizStats,false);
 sandbox.leRecordQuizAttempt(quizStats,true);
