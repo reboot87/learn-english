@@ -18,8 +18,11 @@ function extract(name){
 }
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+
-  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;',sandbox);
+vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+'\n'+extract('leDailyEligibleCourses')+
+  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;globalThis.leDailyEligibleCourses=leDailyEligibleCourses;',sandbox);
+const eligible=sandbox.leDailyEligibleCourses([{id:'short',words:[1,2]},{id:'ready',words:[1,2,3]}]);
+assert.strictEqual(eligible.length,1,'legacy short courses must not appear in the daily selector');
+assert.strictEqual(eligible[0].id,'ready');
 const packs=[{id:'one'},{id:'two'}];
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'one'),true);
 assert.deepStrictEqual(packs.map(p=>p.id),['two']);
