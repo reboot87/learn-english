@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -34,6 +34,18 @@ assert.strictEqual(sandbox.dailyShouldResumeSession(true, true, false), false,
   'must not resume while the document is hidden');
 assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, true), false,
   'must not resume a completed daily session');
+
+const completionHistory=[];
+sandbox.dailyEnsureCompletionRecord(completionHistory,'2026-12-21','animals');
+assert.strictEqual(completionHistory.length,1);
+assert.strictEqual(completionHistory[0].completed,true);
+assert.strictEqual(completionHistory[0].minutes,0,
+  'a completed daily session must count even when elapsed time rounds to zero');
+const existingCompletion=[{date:'2026-12-21',course:'fruit',minutes:2,completed:false,steps:0}];
+sandbox.dailyEnsureCompletionRecord(existingCompletion,'2026-12-21','fruit');
+assert.strictEqual(existingCompletion.length,1);
+assert.strictEqual(existingCompletion[0].completed,true);
+assert.strictEqual(existingCompletion[0].steps,5);
 
 const partial = { courseTimeSpent: { animals: 125, fruit: 75 },
   historyRecordedCourseTime: { animals: 60 } };
