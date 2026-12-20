@@ -27,7 +27,7 @@ function extractFunction(name) {
 }
 const legacySandbox = {};
 vm.createContext(legacySandbox);
-vm.runInContext(extractFunction('packEscape') + '\\n' + extractFunction('packValidate') +
+vm.runInContext(extractFunction('packEscape') + '\n' + extractFunction('packValidate') +
   '\\nglobalThis.packValidate=packValidate;', legacySandbox);
 const v1 = JSON.parse(fs.readFileSync('data/content-packs/first-phrases.json', 'utf8'));
 const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.json', 'utf8'));
