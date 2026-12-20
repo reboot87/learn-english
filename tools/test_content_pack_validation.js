@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// Behavior tests for the active v2 content-pack validator.
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const start = html.indexOf('function leAssetValidate(asset){');
+const end = html.indexOf('function leImportPack(p)', start);
+assert(start >= 0 && end > start, 'content-pack validation functions not found');
+const source = html.slice(start, end) + '\nglobalThis.validatePack = leValidatePack;';
+const sandbox = { console, Error, Object, Array, Set, RegExp, String };
+vm.createContext(sandbox);
+vm.runInContext(source, sandbox);
+
+const v1 = JSON.parse(fs.readFileSync('data/content-packs/first-phrases.json', 'utf8'));
+const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.json', 'utf8'));
+sandbox.validatePack(v1);
+sandbox.validatePack(v2);
+console.log('PASS: valid v1 and v2 content packs');
+
+function rejects(mutator, label) {
+  const value = JSON.parse(JSON.stringify(v2));
+  mutator(value);
+  assert.throws(() => sandbox.validatePack(value), undefined, label);
+}
+rejects(p => { p.pack.id = 'bad"><script>'; }, 'reject unsafe pack ID');
+rejects(p => { p.courses.push({ ...p.courses[0] }); }, 'reject duplicate course ID');
+rejects(p => { p.stories.push({ ...p.stories[0] }); }, 'reject duplicate story ID');
+rejects(p => { p.courses[0].words[0].cn = '<img src=x>'; }, 'reject markup in displayed text');
+rejects(p => { p.courses[0].words[0].image = 'missing-image'; }, 'reject missing image asset');
+rejects(p => { p.stories[0].pages = Array(61).fill({ en: 'Hello', cn: '你好' }); }, 'reject oversized story');
+rejects(p => { p.courses[0].words[0].en = p.courses[0].words[1].en; }, 'reject duplicate word');
+console.log('PASS: unsafe IDs, duplicate IDs/words, markup, missing assets and oversized stories rejected');

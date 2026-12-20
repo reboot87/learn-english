@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
     'index.html', 'Start.bat', 'README.md', 'tools/serve.ps1', 'tools/server.py', 'assets/js/product-completion.js', 'assets/js/pronunciation-coach.js', 'docs/PRONUNCIATION_SETUP.md',
-    'tools/build_benny_rig.py', 'tools/test_runtime.js', 'docs/BENNY_3D_RIG_STATUS.md',
+    'tools/build_benny_rig.py', 'tools/test_runtime.js', 'tools/test_content_pack_validation.js', 'docs/BENNY_3D_RIG_STATUS.md',
     'assets/models/benny_rigged.glb', 'assets/models/rabbit.glb',
     'assets/models/duck.glb', 'assets/models/bird.glb',
     'assets/characters/benny/benny_front.png',
@@ -106,6 +106,7 @@ if node:
         js.unlink(missing_ok=True)
     print('PASS: inline JavaScript syntax (Node.js)')
     subprocess.run([node, str(ROOT / 'tools' / 'test_runtime.js')], check=True, cwd=ROOT)
+    subprocess.run([node, str(ROOT / 'tools' / 'test_content_pack_validation.js')], check=True, cwd=ROOT)
     subprocess.run([node, '--check', str(ROOT / 'assets/js/product-completion.js')], check=True, capture_output=True, text=True)
     print('PASS: product completion runtime JavaScript syntax')
 else:
