@@ -42,8 +42,8 @@ vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
   extract('leRecordQuizAttempt')+'\n'+
-  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+
-  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;',
+  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+extract('a0RecordTargetCompletion')+'\n'+extract('a0UnitCompletionCount')+'\n'+
+  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;globalThis.a0RecordTargetCompletion=a0RecordTargetCompletion;globalThis.a0UnitCompletionCount=a0UnitCompletionCount;',
   sandbox
 );
 assert.strictEqual(sandbox.leNextMasteryBox(0,true),1);
@@ -51,6 +51,17 @@ assert.strictEqual(sandbox.leNextMasteryBox(1,true),2);
 assert.strictEqual(sandbox.leNextMasteryBox(2,true),3);
 assert.strictEqual(sandbox.leNextMasteryBox(3,false),0,'a wrong answer resets the consecutive-correct box');
 assert.strictEqual(sandbox.leNextMasteryBox(5,true),5,'mastery box is capped at five');
+const a0Progress={};
+assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','rabbit',100),true,'first A0 target completion is saved');
+assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','rabbit',200),false,'replaying an A0 target must not duplicate completion rewards');
+assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','duck',300),true);
+assert.strictEqual(sandbox.a0UnitCompletionCount(a0Progress,{id:'animals-1',lessons:['rabbit','duck','bird']}),2);
+assert.strictEqual(a0Progress['animals-1'].rabbit.completedAt,100);
+const a0AnswerStart=html.indexOf('data-a0-answer');
+const a0AnswerSource=html.slice(a0AnswerStart,a0AnswerStart+1800);
+assert(a0AnswerSource.includes('window.LERecordAssessmentResult(t.id'), 'A0 quiz must record listening evidence');
+assert(a0AnswerSource.includes('window.LERefreshParentReport?.()'), 'A0 quiz must refresh parent report after every attempt');
+
 const mastered=Array.from(sandbox.leSyncMasteredList(['legacy','rabbit'],{rabbit:{box:2},duck:{box:3},cat:{box:0}}));
 assert.deepStrictEqual(mastered.sort(),['duck','legacy'],
   'only three-consecutive-correct words remain mastered; old entries without a mastery record are preserved');
