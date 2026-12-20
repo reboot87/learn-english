@@ -41,12 +41,12 @@ if 'assets/js/product-completion.js' not in html:
 if 'assets/js/pronunciation-coach.js' not in html:
     fail('pronunciation coach runtime is not loaded')
 completion_js = (ROOT / 'assets/js/product-completion.js').read_text(encoding='utf-8')
-if "LETrackEvidence?.(dailyState.currentTarget,'listening',ok)" not in html:
-    fail('daily listening evidence hook missing')
-if "LETrackEvidence?.(dailyState.storyTarget,'comprehension',ok)" not in html and "trackEvidence(dailyState.storyTarget,'comprehension',ok)" not in completion_js:
-    fail('daily comprehension evidence hook missing')
-if "trackEvidence(dailyState.currentTarget,'listening',ok)" not in completion_js:
-    fail('daily listening evidence hook missing in active daily handler')
+if "window.LERecordAssessmentResult?.(dailyState.currentTarget,'listening',ok)" not in html:
+    fail('daily listening evidence + mastery update hook missing')
+if "window.LERecordAssessmentResult?.(dailyState.storyTarget,'comprehension',ok)" not in html:
+    fail('daily comprehension evidence + mastery update hook missing')
+if "window.LERecordAssessmentResult=(id,dimension,correct)=>applyLearningAssessment(id,dimension,correct,trackEvidence,leMaster)" not in completion_js:
+    fail('shared assessment evidence/mastery adapter missing')
 for token in ('pronunciationRecord','pronunciationStop','pronunciationResult','pronunciationTarget'):
     if token not in html:
         fail(f'pronunciation UI hook missing: {token}')
