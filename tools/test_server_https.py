@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Tests for the optional trusted-HTTPS launcher configuration."""
 import importlib.util
+import shutil
+import ssl
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +34,26 @@ class HttpsConfigTests(unittest.TestCase):
             cert.write_text("test certificate")
             key.write_text("test private key")
             self.assertEqual(server.resolve_tls_config({"LE_HTTPS_CERT": str(cert), "LE_HTTPS_KEY": str(key)}), (str(cert), str(key)))
+
+    def test_tls_server_wraps_socket(self):
+        openssl = shutil.which("openssl")
+        if not openssl:
+            self.skipTest("OpenSSL is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            cert = Path(tmp) / "server-cert.pem"
+            key = Path(tmp) / "server-key.pem"
+            subprocess.run([
+                openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                "-keyout", str(key), "-out", str(cert), "-subj", "/CN=localhost", "-days", "1"
+            ], check=True, capture_output=True, text=True)
+            instance = server.create_server(
+                host="127.0.0.1", start_port=0, attempts=1,
+                certfile=str(cert), keyfile=str(key)
+            )
+            try:
+                self.assertIsInstance(instance.socket, ssl.SSLSocket)
+            finally:
+                instance.server_close()
 
     def test_plain_http_server_still_starts(self):
         instance = server.create_server(host="127.0.0.1", start_port=0, attempts=1, certfile=None, keyfile=None)
