@@ -42,8 +42,8 @@ vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
   extract('leRecordQuizAttempt')+'\n'+
-  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+extract('a0RecordTargetCompletion')+'\n'+extract('a0UnitCompletionCount')+'\n'+
-  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;globalThis.a0RecordTargetCompletion=a0RecordTargetCompletion;globalThis.a0UnitCompletionCount=a0UnitCompletionCount;',
+  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+extract('leMergeProgressStats')+'\n'+extract('a0RecordTargetCompletion')+'\n'+extract('a0UnitCompletionCount')+'\n'+
+  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;globalThis.leMergeProgressStats=leMergeProgressStats;globalThis.a0RecordTargetCompletion=a0RecordTargetCompletion;globalThis.a0UnitCompletionCount=a0UnitCompletionCount;',
   sandbox
 );
 assert.strictEqual(sandbox.leNextMasteryBox(0,true),1);
@@ -51,6 +51,20 @@ assert.strictEqual(sandbox.leNextMasteryBox(1,true),2);
 assert.strictEqual(sandbox.leNextMasteryBox(2,true),3);
 assert.strictEqual(sandbox.leNextMasteryBox(3,false),0,'a wrong answer resets the consecutive-correct box');
 assert.strictEqual(sandbox.leNextMasteryBox(5,true),5,'mastery box is capped at five');
+const v2Stats={stars:4,learned:['rabbit','duck','rabbit']};
+const legacyStats={stars:6,learned:['cat','rabbit']};
+assert.strictEqual(sandbox.leMergeProgressStats(v2Stats,legacyStats),true);
+assert.strictEqual(v2Stats.stars,6,'migration must preserve the higher legacy star balance');
+assert.strictEqual(legacyStats.stars,6,'legacy home/reward counters mirror the unified balance');
+assert.deepStrictEqual(Array.from(v2Stats.learned).sort(),['cat','duck','rabbit']);
+assert.deepStrictEqual(Array.from(legacyStats.learned).sort(),['cat','duck','rabbit']);
+const newerStats={stars:9,learned:['bird']},olderStats={stars:2,learned:['legacy']};
+sandbox.leMergeProgressStats(newerStats,olderStats);
+assert.strictEqual(olderStats.stars,9,'newer V2 star balance must migrate to legacy UI');
+assert.deepStrictEqual(Array.from(olderStats.learned).sort(),['bird','legacy']);
+assert(h.includes('leMergeProgressStats(v2,data);localStorage.setItem(V2_KEY,JSON.stringify(v2))'), 'every V2 save must synchronize legacy home/reward stats');
+assert(!h.includes("data.stars+=3"), 'daily completion must not double-increment the unified star balance');
+
 const a0Progress={};
 assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','rabbit',100),true,'first A0 target completion is saved');
 assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','rabbit',200),false,'replaying an A0 target must not duplicate completion rewards');
