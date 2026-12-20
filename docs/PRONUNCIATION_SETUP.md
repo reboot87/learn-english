@@ -80,3 +80,20 @@ py -3 .\tools\server.py
 ```
 
 不要把根 CA 私钥、服务器私钥或 PFX 文件提交到 Git。证书过期或电脑局域网 IP 改变时，需要重新生成包含新 IP SAN 的证书，并在 iPad 重新信任根证书。
+
+
+### 一键生成证书
+
+安装 mkcert 后，在项目根目录的 PowerShell 执行：
+
+```powershell
+.\tools\setup-ipad-https.ps1
+```
+
+脚本会优先检测当前电脑的私有 Wi-Fi IPv4 地址，生成 Start.bat 可自动识别的服务器证书和私钥，并把可公开分发的 rootCA.pem 复制到 certs/ 目录。若电脑有多个网卡，请明确指定：
+
+```powershell
+.\tools\setup-ipad-https.ps1 -LanIp 192.168.1.20
+```
+
+只需把 certs/rootCA.pem 安装并完全信任到 iPad；不要把 little-english-key.pem 或 mkcert 的 rootCA-key.pem 发给 iPad，也不要提交到 Git。
