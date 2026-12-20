@@ -18,12 +18,25 @@ function extract(name){
 }
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+
-  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;',sandbox);
+vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+
+  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;',sandbox);
 const packs=[{id:'one'},{id:'two'}];
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'one'),true);
 assert.deepStrictEqual(packs.map(p=>p.id),['two']);
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'missing'),false);
+const merged=sandbox.leMergePackItems([
+ {courses:[{id:'same',title:'Old'},{id:'one',title:'One'}]},
+ {courses:[{id:'same',title:'Updated'},{id:'two',title:'Two'}]}
+],'courses');
+assert.strictEqual(merged.length,3,'export must deduplicate repeated course IDs');
+assert.strictEqual(merged.find(c=>c.id==='same').title,'Updated','latest pack content must win');
+const mergedStories=sandbox.leMergePackItems([
+ {stories:[{id:'story',title:'Old story'}]},
+ {stories:[{id:'story',title:'New story'}]}
+],'stories');
+assert.strictEqual(mergedStories.length,1);
+assert.strictEqual(mergedStories[0].title,'New story');
+
 const builtins=[{id:'animals',title:'Animals',words:[]},{id:'ext_old',title:'Stale',__contentPackId:'old-pack',words:[]}];
 const original=[{id:'old-pack',courses:[{id:'old',title:'Old Course',words:[['cat','猫','🐱']]}]}];
 const first=sandbox.leBuildCourseCatalog(builtins,original);
