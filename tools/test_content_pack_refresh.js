@@ -18,8 +18,14 @@ function extract(name){
 }
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+'\n'+extract('leDailyEligibleCourses')+
-  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;globalThis.leDailyEligibleCourses=leDailyEligibleCourses;',sandbox);
+vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+'\n'+extract('leDailyEligibleCourses')+'\n'+extract('leLegacyPackToRegistry')+'\n'+extract('lePackSummary')+
+  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;globalThis.leDailyEligibleCourses=leDailyEligibleCourses;globalThis.leLegacyPackToRegistry=leLegacyPackToRegistry;globalThis.lePackSummary=lePackSummary;',sandbox);
+const legacy=sandbox.leLegacyPackToRegistry({id:'legacy-pack',name:'Legacy Pack',courses:[{id:'pack_legacy-pack_animals',sourceId:'animals',title:'Animals',words:[['cat','猫','🐱'],['dog','狗','🐶'],['bird','鸟','🐦']]}],stories:[{id:'pack_legacy-pack_story',sourceId:'story',title:'Story',pages:[{en:'Hi',cn:'你好'},{en:'Bye',cn:'再见'}]}]});
+assert.strictEqual(legacy.version,1);
+assert.strictEqual(legacy.courses[0].id,'animals');
+assert.strictEqual(legacy.stories[0].id,'story');
+const summary=sandbox.lePackSummary([legacy]);
+assert.strictEqual(summary.packs,1);assert.strictEqual(summary.courses,1);assert.strictEqual(summary.stories,1);
 const eligible=sandbox.leDailyEligibleCourses([{id:'short',words:[1,2]},{id:'ready',words:[1,2,3]}]);
 assert.strictEqual(eligible.length,1,'legacy short courses must not appear in the daily selector');
 assert.strictEqual(eligible[0].id,'ready');
