@@ -73,7 +73,7 @@ assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld
 assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld,'forest',builtInMission,600),false,'built-in replay must not grant a second reward');
 assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld,'story',importedMission,700),true);
 assert.strictEqual(productSandbox.productWorldMissionCompleted(savedWorld,'story',importedMission),true);
-assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'story',[importedMission]),1);
+assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'forest',[builtInMission]),1,'completed built-in missions appear in world progress');
 assert.strictEqual(savedWorld['forest:rabbit'].completedAt,500);
 assert.strictEqual(savedWorld['story:pack_one_story'].completedAt,700,'imported story progress must use a pack-qualified stable ID');
 assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time three-star completion reward');
