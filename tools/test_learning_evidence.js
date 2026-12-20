@@ -4,6 +4,7 @@ const fs=require('fs');
 const vm=require('vm');
 const assert=require('assert');
 const html=fs.readFileSync('index.html','utf8');
+const product=fs.readFileSync('assets/js/product-completion.js','utf8');
 function extract(name){
   const marker=`function ${name}(`;
   const start=html.indexOf(marker);
@@ -16,6 +17,25 @@ function extract(name){
   }
   throw new Error(`unterminated ${name}`);
 }
+function extractProduct(name){
+  const marker=`function ${name}(`;
+  const start=product.indexOf(marker);
+  assert(start>=0,`missing product helper ${name}`);
+  const brace=product.indexOf('{',start);
+  let depth=0;
+  for(let i=brace;i<product.length;i++){
+    if(product[i]==='{')depth++;
+    if(product[i]==='}'&&--depth===0)return product.slice(start,i+1);
+  }
+  throw new Error(`unterminated product helper ${name}`);
+}
+
+const wordSandbox={};vm.createContext(wordSandbox);
+vm.runInContext(extractProduct('wordLevel')+'\nglobalThis.wordLevel=wordLevel;',wordSandbox);
+assert.strictEqual(wordSandbox.wordLevel({box:3}),'掌握','three consecutive correct answers mark a word mastered');
+assert.strictEqual(wordSandbox.wordLevel({box:2,exposure:{attempts:1},listening:{attempts:1,accuracy:100}}),'熟悉');
+assert.strictEqual(wordSandbox.wordLevel({box:0,exposure:{attempts:2},listening:{attempts:2,accuracy:100},comprehension:{attempts:1,accuracy:100}}),'掌握',
+  'multi-dimensional evidence can also satisfy the mastery threshold');
 const sandbox={};
 vm.createContext(sandbox);
 vm.runInContext(
