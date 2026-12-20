@@ -107,7 +107,8 @@ function worldMission(key,m,stage){
   $('worldListen').onclick=()=>v2Speak(target.id);
   stage.querySelectorAll('[data-world-answer]').forEach(x=>x.onclick=()=>{
    const ok=x.dataset.worldAnswer===target.id;
-   if(!ok){x.classList.add('wrong');$('worldMissionFeedback').textContent='再听一遍，试试看！';return}
+   window.LERecordAssessmentResult?.(target.id,'listening',ok);if(typeof leRecordQuizAttempt==='function')leRecordQuizAttempt(v2,ok);
+   if(!ok){x.classList.add('wrong');$('worldMissionFeedback').textContent='再听一遍，试试看！';v2Save();window.LERefreshParentReport?.();return}
    x.classList.add('correct');stage.querySelectorAll('[data-world-answer]').forEach(y=>y.disabled=true);score++;
    if(typeof leMaster==='function')leMaster(target.id,true);
    if(typeof v2!=='undefined'){if(!v2.learned.includes(target.id))v2.learned.push(target.id);v2Save()}

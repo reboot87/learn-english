@@ -77,6 +77,9 @@ assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'story'
 assert.strictEqual(savedWorld['forest:rabbit'].completedAt,500);
 assert.strictEqual(savedWorld['story:pack_one_story'].completedAt,700,'imported story progress must use a pack-qualified stable ID');
 assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time three-star completion reward');
+const activeWorldMission=product.slice(product.indexOf('function worldMission'),product.indexOf('// Preserve world routes'));
+assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
+assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
