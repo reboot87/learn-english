@@ -53,6 +53,13 @@ sandbox.dailyRecordCourseTime(reportState, 'animals', 35);
 assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals'), 35,
   'only newly accumulated time may be added to the history');
 
+const legacySameDay = { sessionDate: '2026-12-21', timeSpent: 75, course: 'fruit' };
+sandbox.dailyResetTimeForDate(legacySameDay, '2026-12-21');
+assert.strictEqual(legacySameDay.timeSpent, 75,
+  'migration must preserve existing same-day legacy elapsed time');
+assert.strictEqual(legacySameDay.courseTimeSpent.fruit, 75,
+  'legacy elapsed time must be attributed to the selected course');
+
 const dateState = { timeDate: '2026-12-20', timeSpent: 300,
   courseTimeSpent: { animals: 180, fruit: 120 }, startedAt: 12345 };
 sandbox.dailyResetTimeForDate(dateState, '2026-12-21');
