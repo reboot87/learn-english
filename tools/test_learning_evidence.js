@@ -18,8 +18,11 @@ function extract(name) {
 }
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(extract('applyLearningAssessment')+'\n'+extract('leCountDueMastery')+
-  '\nglobalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;',sandbox);
+vm.runInContext(extract('applyLearningAssessment')+'\n'+extract('leCountDueMastery'), extract('leRecordQuizAttempt')+
+  '\nglobalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;',sandbox);
+const quizStats={quizTotal:0,quizCorrect:0};
+sandbox.leRecordQuizAttempt(quizStats,false);sandbox.leRecordQuizAttempt(quizStats,true);
+assert.strictEqual(quizStats.quizTotal,2);assert.strictEqual(quizStats.quizCorrect,1);
 const calls=[];
 const track=(id,dimension,correct)=>calls.push(['track',id,dimension,correct]);
 const master=(id,correct)=>calls.push(['master',id,correct]);
