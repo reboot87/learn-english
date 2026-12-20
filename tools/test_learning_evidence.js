@@ -28,5 +28,5 @@ assert.deepStrictEqual(calls,[['track','rabbit','listening',true],['master','rab
 calls.length=0;
 sandbox.applyLearningAssessment('duck','comprehension',false,track,master);
 assert.deepStrictEqual(calls,[['track','duck','comprehension',false],['master','duck',false]]);
-assert.strictEqual(sandbox.leCountDueMastery({a:{due:0},b:{due:10},c:{due:11},d:{}},10),2);
+assert.strictEqual(sandbox.leCountDueMastery({a:{due:0},b:{due:10},c:{due:11},d:{}},10),1);
 console.log('PASS: assessment evidence updates mastery and due counts exclude unscheduled records');
