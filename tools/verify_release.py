@@ -55,7 +55,7 @@ for token in ('getUserMedia','MediaRecorder','/api/pronunciation-assessment','li
     if token not in coach_js:
         fail(f'pronunciation runtime hook missing: {token}')
 server_py = (ROOT / 'tools/server.py').read_text(encoding='utf-8')
-for token in ('AZURE_SPEECH_KEY','AZURE_SPEECH_REGION','Pronunciation-Assessment','Granularity'):
+for token in ('AZURE_SPEECH_KEY','AZURE_SPEECH_REGION','Pronunciation-Assessment','Granularity','LE_HTTPS_CERT','LE_HTTPS_KEY','ssl.SSLContext','resolve_tls_config'):
     if token not in server_py:
         fail(f'pronunciation server hook missing: {token}')
 for token in ('startGame', 'gameEnd', 'dailyElapsed', 'worldMission', 'leReportDays', 'leValidatePack', 'trackEvidence', 'wordLevel', 'recommendedWords', 'leSkillSummary', 'leReviewAdvice', 'le:learning-evidence'):
@@ -218,6 +218,6 @@ assert release_data.get('appVersion') == '2.13.3' and release_data['releases'][0
 print('PASS: v2.13.3 static release history overlay regression checks')
 server_source = (ROOT / 'tools' / 'server.py').read_text(encoding='utf-8')
 assert 'def create_server(' in server_source and 'range(start_port, start_port+attempts)' in server_source, 'server must fall back when default port is occupied'
-assert 'webbrowser.open(f\'http://localhost:{port}/\')' in server_source, 'launcher must open the actual selected port'
+assert "webbrowser.open(f'{scheme}://localhost:{port}/')" in server_source, 'launcher must open the actual selected port and scheme'
 assert 'V2_13_3_RELEASE_NOTES.md' in html or (ROOT / 'docs' / 'V2_13_3_RELEASE_NOTES.md').exists(), 'v2.13.3 release notes missing'
 print('PASS: v2.13.3 launcher port fallback and release documentation')

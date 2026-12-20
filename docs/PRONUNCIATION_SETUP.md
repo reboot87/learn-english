@@ -23,7 +23,7 @@ Azure Speech 计费与可用区域以 Azure 账户和官方服务条款为准。
 
 ## iPad Safari
 
-iPad Safari 的麦克风录音通常要求安全上下文（HTTPS）。当前本地启动器使用 HTTP，因此电脑 localhost 可用于开发验证；iPad 通过局域网 IP 访问时不能保证获得麦克风权限。部署到受信任 HTTPS 域名，或配置本地 HTTPS 证书后再做 iPad 验收。
+iPad Safari 的麦克风录音要求安全上下文（HTTPS）。本地启动器现在支持可选 HTTPS：在项目 certs/ 目录放入 little-english-cert.pem 和 little-english-key.pem 后，Start.bat 会自动启用；生成和信任证书的步骤见下文。没有证书时仍使用 HTTP，电脑 localhost 可录音，但 iPad 通过局域网 IP 访问不能保证麦克风权限。
 
 ## 评分解释
 
