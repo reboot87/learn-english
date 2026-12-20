@@ -42,8 +42,8 @@ vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
   extract('leRecordQuizAttempt')+'\n'+
-  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+extract('leMergeProgressStats')+'\n'+extract('a0RecordTargetCompletion')+'\n'+extract('a0UnitCompletionCount')+'\n'+
-  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;globalThis.leMergeProgressStats=leMergeProgressStats;globalThis.a0RecordTargetCompletion=a0RecordTargetCompletion;globalThis.a0UnitCompletionCount=a0UnitCompletionCount;',
+  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+extract('leMergeProgressStats')+'\n'+extract('leRecordFirstLearn')+'\n'+extract('a0RecordTargetCompletion')+'\n'+extract('a0UnitCompletionCount')+'\n'+
+  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;globalThis.leMergeProgressStats=leMergeProgressStats;globalThis.leRecordFirstLearn=leRecordFirstLearn;globalThis.a0RecordTargetCompletion=a0RecordTargetCompletion;globalThis.a0UnitCompletionCount=a0UnitCompletionCount;',
   sandbox
 );
 assert.strictEqual(sandbox.leNextMasteryBox(0,true),1);
@@ -51,6 +51,16 @@ assert.strictEqual(sandbox.leNextMasteryBox(1,true),2);
 assert.strictEqual(sandbox.leNextMasteryBox(2,true),3);
 assert.strictEqual(sandbox.leNextMasteryBox(3,false),0,'a wrong answer resets the consecutive-correct box');
 assert.strictEqual(sandbox.leNextMasteryBox(5,true),5,'mastery box is capped at five');
+const learnState={stars:0,learned:[]},learnLegacy={learned:[]};
+assert.strictEqual(sandbox.leRecordFirstLearn(learnState,learnLegacy,'rabbit'),true,'first exposure grants one learning star');
+assert.strictEqual(sandbox.leRecordFirstLearn(learnState,learnLegacy,'rabbit'),false,'repeated course learning does not grant another star');
+assert.strictEqual(learnState.stars,1);
+const migratedLearn={stars:0,learned:[]},legacyLearned={learned:['duck']};
+assert.strictEqual(sandbox.leRecordFirstLearn(migratedLearn,legacyLearned,'duck'),false,'legacy learned words do not receive a duplicate V2 reward');
+assert.deepStrictEqual(Array.from(migratedLearn.learned),['duck']);
+const courseLearnHandler=html.slice(html.indexOf("panel.querySelectorAll('[data-learn]')"),html.indexOf("panel.scrollIntoView",html.indexOf("panel.querySelectorAll('[data-learn]')")));
+assert(courseLearnHandler.includes('leRecordFirstLearn(v2,data,id)'), 'course learn button must use idempotent first-learn reward');
+assert(!courseLearnHandler.includes('v2.stars++'), 'course replay must not directly add repeat stars');
 const v2Stats={stars:4,learned:['rabbit','duck','rabbit']};
 const legacyStats={stars:6,learned:['cat','rabbit']};
 assert.strictEqual(sandbox.leMergeProgressStats(v2Stats,legacyStats),true);
