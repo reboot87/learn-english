@@ -37,4 +37,7 @@ assert.strictEqual(sandbox.leStoryProgress(state,3,'complete'),true);
 assert.strictEqual(state.completed,true);
 assert.strictEqual(sandbox.leStoryProgress(state,3,'complete'),false,
   'completion must be idempotent');
+assert.strictEqual(sandbox.leStoryProgress(state,3,'prev'),true,
+  'completed stories must remain readable');
+assert.strictEqual(state.page,1);
 console.log('PASS: imported story page navigation and completion state');
