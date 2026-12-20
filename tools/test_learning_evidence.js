@@ -42,10 +42,15 @@ vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
   extract('leRecordQuizAttempt')+'\n'+
-  extract('leSyncMasteredList')+'\n'+
-  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;',
+  extract('leSyncMasteredList')+'\n'+extract('leNextMasteryBox')+'\n'+
+  'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;globalThis.leNextMasteryBox=leNextMasteryBox;',
   sandbox
 );
+assert.strictEqual(sandbox.leNextMasteryBox(0,true),1);
+assert.strictEqual(sandbox.leNextMasteryBox(1,true),2);
+assert.strictEqual(sandbox.leNextMasteryBox(2,true),3);
+assert.strictEqual(sandbox.leNextMasteryBox(3,false),0,'a wrong answer resets the consecutive-correct box');
+assert.strictEqual(sandbox.leNextMasteryBox(5,true),5,'mastery box is capped at five');
 const mastered=sandbox.leSyncMasteredList(['legacy','rabbit'],{rabbit:{box:2},duck:{box:3},cat:{box:0}});
 assert.deepStrictEqual(mastered.sort(),['duck','legacy'],
   'only three-consecutive-correct words remain mastered; old entries without a mastery record are preserved');
