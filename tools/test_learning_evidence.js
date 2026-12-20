@@ -21,7 +21,8 @@ vm.createContext(sandbox);
 vm.runInContext(
   extract('applyLearningAssessment')+'\n'+
   extract('leCountDueMastery')+'\n'+
-  extract('leRecordQuizAttempt'), extract('leSyncMasteredList')+'\n'+
+  extract('leRecordQuizAttempt')+'\n'+
+  extract('leSyncMasteredList')+'\n'+
   'globalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;globalThis.leRecordQuizAttempt=leRecordQuizAttempt;globalThis.leSyncMasteredList=leSyncMasteredList;',
   sandbox
 );
@@ -44,4 +45,4 @@ assert.deepStrictEqual(calls,[['master','duck',false],['track','duck','comprehen
 assert.strictEqual(sandbox.leCountDueMastery({a:{due:0},b:{due:10},c:{due:11},d:{}},10),1);
 assert.strictEqual(sandbox.leCountDueMastery({a:{due:5},b:{due:10}},10,['b']),1,
   'removed words must not affect the current library due count');
-console.log('PASS: assessment evidence updates mastery and due counts exclude unscheduled records');
+console.log('PASS: mastery streak, assessment order, quiz counters and current-catalog due counts');
