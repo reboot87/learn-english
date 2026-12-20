@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+// Regression tests for consistent evidence + spaced repetition updates.
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const html = fs.readFileSync('index.html', 'utf8');
+function extract(name) {
+  const marker = `function ${name}(`;
+  const start = html.indexOf(marker);
+  assert(start >= 0, `missing ${name}`);
+  const brace = html.indexOf('{', start);
+  let depth = 0;
+  for (let i = brace; i < html.length; i++) {
+    if (html[i] === '{') depth++;
+    if (html[i] === '}' && --depth === 0) return html.slice(start, i + 1);
+  }
+  throw new Error(`unterminated ${name}`);
+}
+const sandbox = {};
+vm.createContext(sandbox);
+vm.runInContext(extract('applyLearningAssessment')+'\n'+extract('leCountDueMastery')+
+  '\nglobalThis.applyLearningAssessment=applyLearningAssessment;globalThis.leCountDueMastery=leCountDueMastery;',sandbox);
+const calls=[];
+const track=(id,dimension,correct)=>calls.push(['track',id,dimension,correct]);
+const master=(id,correct)=>calls.push(['master',id,correct]);
+assert.strictEqual(sandbox.applyLearningAssessment('rabbit','listening',true,track,master),true);
+assert.deepStrictEqual(calls,[['track','rabbit','listening',true],['master','rabbit',true]]);
+calls.length=0;
+sandbox.applyLearningAssessment('duck','comprehension',false,track,master);
+assert.deepStrictEqual(calls,[['track','duck','comprehension',false],['master','duck',false]]);
+assert.strictEqual(sandbox.leCountDueMastery({a:{due:0},b:{due:10},c:{due:11},d:{}},10),2);
+console.log('PASS: assessment evidence updates mastery and due counts exclude unscheduled records');
