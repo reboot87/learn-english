@@ -20,6 +20,26 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(extract('worldAnswerTransition')+'\n'+extract('worldRetryTransition')+
   '\nglobalThis.worldAnswerTransition=worldAnswerTransition;globalThis.worldRetryTransition=worldRetryTransition;',sandbox);
+const worldStart=html.indexOf('const WORLD_MISSIONS={');
+const worldEnd=html.indexOf('function leBuildWorldScreen',worldStart);
+assert(worldStart>=0&&worldEnd>worldStart,'missing world mission catalog');
+const worldSandbox={};vm.createContext(worldSandbox);
+vm.runInContext(html.slice(worldStart,worldEnd).replace('const WORLD_MISSIONS=','globalThis.WORLD_MISSIONS='),worldSandbox);
+const worlds=worldSandbox.WORLD_MISSIONS;
+for(const key of ['animal','story','yummy','ocean']){
+  assert(worlds[key],`missing world: ${key}`);
+  assert(worlds[key].items.length>=3,`${key} needs at least three missions`);
+  for(const item of worlds[key].items){
+    assert(item.title&&item.en&&item.cn&&item.question&&item.answer,`${key} mission text incomplete`);
+    assert(item.options.length>=3,`${key} mission needs at least three choices`);
+    assert(item.options.some(option=>option[1]===item.answer),`${key} answer must exist in its options`);
+    assert.strictEqual(new Set(item.options.map(option=>option[1])).size,item.options.length,
+      `${key} mission choices must be unique`);
+  }
+}
+assert(html.includes("['yummyWorld','yummy']")&&html.includes("['oceanWorld','ocean']"),
+  'Yummy Town and Ocean World must have dedicated routes');
+
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
 assert.strictEqual(result.accepted,true);
@@ -35,4 +55,4 @@ assert.strictEqual(sandbox.worldRetryTransition(attempt),false,
   'completed mission cannot be reopened as a retry');
 assert.strictEqual(sandbox.worldAnswerTransition(attempt,true).accepted,false,
   'completed mission must reject duplicate answers');
-console.log('PASS: world mission wrong-answer retry and completion lock');
+console.log('PASS: four world catalogs, mission choices, retry and completion lock');
