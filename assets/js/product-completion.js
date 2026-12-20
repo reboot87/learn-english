@@ -144,7 +144,7 @@ buildWorld('story','story');buildWorld('yummyWorld','yummy');buildWorld('oceanWo
 // Daily session time is measured and reported; the child is never blocked by a countdown.
 let dailyTimerCourse=dailyState.course;dailyState.courseTimeSpent=dailyState.courseTimeSpent||{};if(!Object.keys(dailyState.courseTimeSpent).length&&(dailyState.timeSpent||0)>0)dailyState.courseTimeSpent[dailyTimerCourse]=dailyState.timeSpent;const dailyElapsed=()=>{if(!dailyState.startedAt)return;const now=Date.now();dailyRecordCourseTime(dailyState,dailyTimerCourse,(now-dailyState.startedAt)/1000);dailyState.startedAt=now;dailySave()};
 const dailyLocalDate=()=>{const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`};
-dailyResetTimeForDate(dailyState,dailyLocalDate());dailySave();
+dailyResetTimeForDate(dailyState,dailyLocalDate());dailyClearStaleTimer(dailyState);dailySave();
 const dailyPronKey='le_daily_pronunciation_v1';
 const dailyPronPanel=$('pronunciationPanel'),dailyPronPanelHome=$('pronunciationPanelHome');
 const dailyPronDate=()=>dailyLocalDate();
