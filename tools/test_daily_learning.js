@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -52,6 +52,14 @@ assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals')
 sandbox.dailyRecordCourseTime(reportState, 'animals', 35);
 assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals'), 35,
   'only newly accumulated time may be added to the history');
+
+const startBeforeMidnight = new Date(2026, 11, 20, 23, 59, 0).getTime();
+const afterMidnight = new Date(2026, 11, 21, 0, 2, 0).getTime();
+const rollover = sandbox.dailyRolloverPlan({timeDate:'2026-12-20',sessionDate:'2026-12-20',startedAt:startBeforeMidnight},'2026-12-21',afterMidnight,true);
+assert.strictEqual(rollover.elapsedSeconds,60,'only the previous-day segment is flushed to the old date');
+assert.strictEqual(rollover.resumeAt,new Date(2026,11,21,0,0,0).getTime(),'an active visible session resumes at midnight');
+const pausedRollover = sandbox.dailyRolloverPlan({timeDate:'2026-12-20',startedAt:null},'2026-12-21',afterMidnight,false);
+assert.strictEqual(pausedRollover.resumeAt,null,'a hidden session must not accrue time while away');
 
 const legacySameDay = { sessionDate: '2026-12-21', timeSpent: 75, course: 'fruit' };
 sandbox.dailyResetTimeForDate(legacySameDay, '2026-12-21');
