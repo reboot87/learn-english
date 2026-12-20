@@ -7,7 +7,7 @@
 - Hearing a new word records an exposure event, distinct from comprehension or pronunciation assessment.
 - Spelling game answers are recorded separately from listening evidence.
 - Vocabulary status is derived as `认识中`, `熟悉`, or `掌握`; the status is evidence-based and does not treat a single correct answer as mastery.
-- The review queue and daily welcome step prioritize due words and words with weaker listening, comprehension, or pronunciation evidence.
+- The review queue and daily welcome step prioritize due words and words with weaker listening, comprehension, or pronunciation evidence. Review outcomes explicitly update the Leitner box and next due time.
 - Parent report summarizes vocabulary stages, listening coverage/accuracy, pronunciation coverage/average, seven-day completed sessions, and suggested review words.
 
 ## Data compatibility
