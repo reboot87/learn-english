@@ -34,7 +34,7 @@ const wordSandbox={};vm.createContext(wordSandbox);
 vm.runInContext(extractProduct('wordLevel')+'\nglobalThis.wordLevel=wordLevel;',wordSandbox);
 assert.strictEqual(wordSandbox.wordLevel({box:3}),'掌握','three consecutive correct answers mark a word mastered');
 assert.strictEqual(wordSandbox.wordLevel({box:2,exposure:{attempts:1},listening:{attempts:1,accuracy:100}}),'熟悉');
-assert.strictEqual(wordSandbox.wordLevel({box:0,exposure:{attempts:2},listening:{attempts:2,accuracy:100},comprehension:{attempts:1,accuracy:100},pronunciation:{attempts:0}}),'掌握',
+assert.strictEqual(wordSandbox.wordLevel({box:0,exposure:{attempts:1},listening:{attempts:2,accuracy:100},comprehension:{attempts:1,accuracy:100},pronunciation:{attempts:1,average:80}}),'掌握',
   'multi-dimensional evidence can also satisfy the mastery threshold');
 const sandbox={};
 vm.createContext(sandbox);
