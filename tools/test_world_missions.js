@@ -65,7 +65,7 @@ assert.strictEqual(progress.animal['0'].completedAt,100);
 assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',-1,400),false,'invalid mission indexes are rejected');
 
 const productSandbox={};vm.createContext(productSandbox);
-vm.runInContext(['productWorldMissionKey','productWorldMissionCompleted','productRecordWorldMissionCompletion','productWorldCompletionCount'].map(extractProduct).join('\n')+'\nglobalThis.productWorldMissionKey=productWorldMissionKey;globalThis.productWorldMissionCompleted=productWorldMissionCompleted;globalThis.productRecordWorldMissionCompletion=productRecordWorldMissionCompletion;globalThis.productWorldCompletionCount=productWorldCompletionCount;',productSandbox);
+vm.runInContext(['productWorldMissionKey','productWorldMissionCompleted','productRecordWorldMissionCompletion','productWorldStoryCompleted','productRecordWorldStoryReward','productWorldCompletionCount'].map(extractProduct).join('\n')+'\nglobalThis.productWorldMissionKey=productWorldMissionKey;globalThis.productWorldMissionCompleted=productWorldMissionCompleted;globalThis.productRecordWorldMissionCompletion=productRecordWorldMissionCompletion;globalThis.productWorldCompletionCount=productWorldCompletionCount;globalThis.productWorldStoryCompleted=productWorldStoryCompleted;globalThis.productRecordWorldStoryReward=productRecordWorldStoryReward;',productSandbox);
 const builtInMission=['Rabbit','Look','兔子','🐰','rabbit'];
 const importedMission=['Story','Hi','你好','📖','story','pack_one_story'];
 const savedWorld={};
@@ -77,6 +77,12 @@ assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'story'
 assert.strictEqual(savedWorld['forest:rabbit'].completedAt,500);
 assert.strictEqual(savedWorld['story:pack_one_story'].completedAt,700,'imported story progress must use a pack-qualified stable ID');
 assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time three-star completion reward');
+const storyHistory=[];
+assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyHistory,'pack_one_story',800),true,'first imported-story completion grants one reward');
+assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyHistory,'pack_one_story',900),false,'re-reading an imported story must not grant duplicate stars');
+assert.strictEqual(productSandbox.productWorldStoryCompleted(storyHistory,'pack_one_story'),true);
+assert.strictEqual(productSandbox.productWorldCompletionCount({},'story',[importedMission],storyHistory),1,'completed imported stories appear in world progress');
+
 const activeWorldMission=product.slice(product.indexOf('function worldMission'),product.indexOf('// Preserve world routes'));
 assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
 assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
