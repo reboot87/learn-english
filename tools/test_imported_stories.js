@@ -11,9 +11,17 @@ const brace=html.indexOf('{',start);
 let depth=0,end=-1;
 for(let i=brace;i<html.length;i++){if(html[i]==='{')depth++;if(html[i]==='}'&&--depth===0){end=i+1;break}}
 assert(end>start,'unterminated leStoryProgress');
+const normStart=html.indexOf('function leNormalizeStoryProgress(');
+assert(normStart>=0,'missing leNormalizeStoryProgress');
+const normBrace=html.indexOf('{',normStart);let normDepth=0,normEnd=-1;
+for(let i=normBrace;i<html.length;i++){if(html[i]==='{')normDepth++;if(html[i]==='}'&&--normDepth===0){normEnd=i+1;break}}
+assert(normEnd>normStart,'unterminated leNormalizeStoryProgress');
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(html.slice(start,end)+'\nglobalThis.leStoryProgress=leStoryProgress;',sandbox);
+vm.runInContext(html.slice(start,end)+'\n'+html.slice(normStart,normEnd)+'\nglobalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;',sandbox);
+assert.deepStrictEqual(sandbox.leNormalizeStoryProgress({page:99,completed:false},3),{page:2,completed:false});
+assert.deepStrictEqual(sandbox.leNormalizeStoryProgress({page:0,completed:true},3),{page:2,completed:true},'completed stories resume on final page');
+assert.deepStrictEqual(sandbox.leNormalizeStoryProgress({page:-4,completed:false},3),{page:0,completed:false});
 const state={page:0,completed:false};
 assert.strictEqual(sandbox.leStoryProgress(state,3,'prev'),true);
 assert.strictEqual(state.page,0,'previous page must clamp at first page');
