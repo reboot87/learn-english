@@ -80,6 +80,7 @@ assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time 
 const activeWorldMission=product.slice(product.indexOf('function worldMission'),product.indexOf('// Preserve world routes'));
 assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
 assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
+assert(activeWorldMission.includes('v2Save();window.LERefreshParentReport?.()'), 'correct world answers must refresh parent report after updating quiz totals');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);

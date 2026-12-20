@@ -111,7 +111,7 @@ function worldMission(key,m,stage){
    if(!ok){x.classList.add('wrong');$('worldMissionFeedback').textContent='再听一遍，试试看！';v2Save();window.LERefreshParentReport?.();return}
    x.classList.add('correct');stage.querySelectorAll('[data-world-answer]').forEach(y=>y.disabled=true);score++;
    if(typeof leMaster==='function')leMaster(target.id,true);
-   if(typeof v2!=='undefined'){if(!v2.learned.includes(target.id))v2.learned.push(target.id);v2Save()}
+   if(typeof v2!=='undefined'){if(!v2.learned.includes(target.id))v2.learned.push(target.id);v2Save();window.LERefreshParentReport?.()}
    round++;
    if(round===3){const firstCompletion=productRecordWorldMissionCompletion(v2.worldProgress,key,m,Date.now());if(firstCompletion){v2.stars+=3;v2.history.unshift({id:productWorldMissionKey(key,m),at:Date.now(),kind:'world-mission'});v2.history=v2.history.slice(0,200)}v2Save();stage.innerHTML=`<div class="v2-game-summary"><div style="font-size:54px">🏆</div><h2>任务完成！</h2><p>${safe(m[0])} · ${score}/3</p><p>${firstCompletion?'首次完成，获得3颗星星！':'再次练习完成，星星奖励不会重复领取。'}</p><button class="btn orange" id="worldBackMission">返回世界</button></div>`;$('worldBackMission').onclick=()=>buildWorld(key==='yummy'?'yummyWorld':key==='ocean'?'oceanWorld':key==='forest'?'forestWorld':'story',key)}
    else{target=sequence[round];setTimeout(render,450)}
