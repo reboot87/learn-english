@@ -42,8 +42,8 @@ Each mode has a round/result flow and writes attempts to the local learning hist
 ## Stage 5 — Learning and review
 
 - Retains the Leitner-style 0/1/2/4/7/14-day review intervals.
-- Tracks streak, attempts, last result, retention percentage, and due time per word.
-- Three consecutive correct answers mark a word mastered; a miss resets its streak.
+- Tracks consecutive-correct streak, total attempts, last result, retention percentage, Leitner box, and due time per word.
+- Three consecutive correct answers mark a word mastered; a miss resets its streak and removes the streak-based mastered mark. Independently, multi-dimensional evidence can also meet the mastery threshold (at least three assessed events, five total exposure/assessment events, and the required listening/comprehension/pronunciation accuracy).
 - Review screen prioritizes due words and supports listen, remember, and practice-again actions.
 - Parent report shows completed days, measured minutes (including partial sessions), due review count, and quiz accuracy.
 
