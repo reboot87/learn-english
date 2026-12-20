@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -34,6 +34,19 @@ assert.strictEqual(sandbox.dailyShouldResumeSession(true, true, false), false,
   'must not resume while the document is hidden');
 assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, true), false,
   'must not resume a completed daily session');
+
+const timed = { timeSpent: 0, courseTimeSpent: {} };
+sandbox.dailyRecordCourseTime(timed, 'animals', 61);
+sandbox.dailyRecordCourseTime(timed, 'fruit', 29);
+sandbox.dailyRecordCourseTime(timed, 'animals', 30);
+assert.strictEqual(sandbox.dailyCourseTimeSeconds(timed, 'animals'), 91,
+  'switching courses must preserve each course time instead of resetting it');
+assert.strictEqual(sandbox.dailyCourseTimeSeconds(timed, 'fruit'), 29);
+assert.strictEqual(timed.timeSpent, 120,
+  'total session time must equal the sum of all course times');
+sandbox.dailyRecordCourseTime(timed, 'animals', -10);
+assert.strictEqual(sandbox.dailyCourseTimeSeconds(timed, 'animals'), 91,
+  'negative elapsed time must never reduce recorded time');
 
 const game = { currentTarget: 'rabbit', gameRound: 0, gameAnswered: false, quizDone: false };
 let result = sandbox.dailyApplyListeningAnswer(game, 'duck');
@@ -68,4 +81,4 @@ assert.strictEqual(story.storyQuizRound, 2);
 assert.strictEqual(story.storyDone, true);
 assert.strictEqual(sandbox.dailyApplyStoryAnswer(story, 'duck').accepted, false,
   'completed story task must reject additional answers');
-console.log('PASS: daily answers, navigation pause, and visibility-based pause/resume conditions');
+console.log('PASS: daily answers, lifecycle timing, and per-course time accounting');
