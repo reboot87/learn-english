@@ -366,10 +366,29 @@ function leValidatePack(p){
    storyIds.add(st.id);
    for(const pg of st.pages)if(!pg||!validText(pg.en,500)||!validText(pg.cn,500)||!validText(pg.art||'🌈',40))throw Error('故事每一页都需要有效的英文、中文和插图描述。');
   }
+ }else{
+  const courseIds=new Set();
+  for(const c of p.courses){
+   if(!c||!validId(c.id)||courseIds.has(c.id)||!validText(c.title,100)||!Array.isArray(c.words)||!c.words.length||c.words.length>200)throw Error('v1课程信息无效：需要唯一ID、标题和1至200个词汇。');
+   courseIds.add(c.id);
+   if(c.en!==undefined&&!validText(c.en,100))throw Error('课程英文标题无效。');
+   if(c.emoji!==undefined&&!validText(c.emoji,24))throw Error('课程图标无效。');
+   if(c.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(c.color))throw Error('课程颜色必须是六位十六进制颜色。');
+   const wordIds=new Set();
+   for(const w of c.words){
+    if(!Array.isArray(w)||w.length<3||!validText(w[0],80)||!validText(w[1],100)||!validText(w[2],24))throw Error('v1词汇必须包含有效英文、中文和图标。');
+    const key=w[0].trim().toLowerCase();if(wordIds.has(key))throw Error('课程中存在重复英文词汇：'+w[0]);wordIds.add(key);
+   }
+  }
+  const storyIds=new Set();
+  for(const st of p.stories){
+   if(!st||!validId(st.id)||storyIds.has(st.id)||!validText(st.title,120)||!Array.isArray(st.pages)||st.pages.length<2||st.pages.length>60)throw Error('v1故事信息无效：需要唯一ID、标题和2至60页。');
+   storyIds.add(st.id);
+   for(const pg of st.pages)if(!pg||!validText(pg.en,500)||!validText(pg.cn,500)||!validText(pg.art||'🌈',40))throw Error('v1故事每页都需要有效英文、中文和插图描述。');
+  }
  }
  return p
-}
-function leImportPack(p){leValidatePack(p);const clean={id:p.pack.id,name:p.pack.name||p.pack.id,version:p.version,courses:p.courses,stories:p.stories,assets:p.assets||{},installedAt:Date.now()};const i=LE_REGISTRY.findIndex(x=>x.id===clean.id);if(i>=0){if(!confirm('同ID内容包已安装，替换它？'))return;LE_REGISTRY[i]=clean}else LE_REGISTRY.push(clean);leSaveRegistry();toast('内容包已安装：'+clean.name);leRefreshAll()}
+}function leImportPack(p){leValidatePack(p);const clean={id:p.pack.id,name:p.pack.name||p.pack.id,version:p.version,courses:p.courses,stories:p.stories,assets:p.assets||{},installedAt:Date.now()};const i=LE_REGISTRY.findIndex(x=>x.id===clean.id);if(i>=0){if(!confirm('同ID内容包已安装，替换它？'))return;LE_REGISTRY[i]=clean}else LE_REGISTRY.push(clean);leSaveRegistry();toast('内容包已安装：'+clean.name);leRefreshAll()}
 function leExportPack(){const courses=LE_REGISTRY.flatMap(p=>p.courses),stories=LE_REGISTRY.flatMap(p=>p.stories),assets=Object.assign({},...LE_REGISTRY.map(p=>p.assets||{}));const pack={schema:'little-english-content-pack',version:2,pack:{id:'little-english-library',name:'Little English 我的内容库'},courses,stories,assets};const blob=new Blob([JSON.stringify(pack,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='little-english-content-library.lepack.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function leRefreshAll(){const status=$('packStatus');if(status)status.textContent=`已安装内容包：${LE_REGISTRY.length} · 自制课程：${LE_REGISTRY.reduce((n,p)=>n+p.courses.length,0)} · 故事：${LE_REGISTRY.reduce((n,p)=>n+p.stories.length,0)} · 资源：${LE_REGISTRY.reduce((n,p)=>n+Object.keys(p.assets||{}).length,0)}`;const list=$('packList');if(list)list.textContent=LE_REGISTRY.map(p=>`${p.name}（${p.courses.length}课 / ${p.stories.length}故事）`).join('；')||'暂无扩展内容包';LE_ASSET_MAP=Object.assign({},...LE_REGISTRY.map(p=>p.assets||{}));const extra=LE_REGISTRY.flatMap(p=>p.courses).map(c=>({id:'ext_'+c.id,title:c.title,en:c.en||c.title.toUpperCase(),emoji:c.emoji||'📚',color:c.color||'#eef7ff',words:c.words.map(w=>Array.isArray(w)?w:[w.en,w.cn,w.emoji,w.image||'',w.audio||''])}));for(const c of extra)if(!V2_COURSES.some(x=>x.id===c.id))V2_COURSES.push(c);if($('dailyCourse')){const sel=$('dailyCourse');for(const c of extra)if(![...sel.options].some(o=>o.value===c.id)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.title;sel.appendChild(o)}}if(typeof v2RenderLibrary==='function')v2RenderLibrary();if(typeof leBuildWorldScreen==='function'&&document.getElementById('story'))leBuildWorldScreen('story','story')}
 function leDownloadStarter(){const p={schema:'little-english-content-pack',version:2,pack:{id:'starter-worlds',name:'Little English 探索世界内容包'},courses:[{id:'ocean-life',title:'海洋动物',en:'OCEAN FRIENDS',emoji:'🐠',words:[{en:'fish',cn:'鱼',emoji:'🐟'},{en:'whale',cn:'鲸鱼',emoji:'🐳'},{en:'dolphin',cn:'海豚',emoji:'🐬'},{en:'turtle',cn:'海龟',emoji:'🐢'},{en:'shark',cn:'鲨鱼',emoji:'🦈'}]},{id:'yummy-food',title:'美味食物',en:'YUMMY FOOD',emoji:'🍎',words:[{en:'apple',cn:'苹果',emoji:'🍎'},{en:'banana',cn:'香蕉',emoji:'🍌'},{en:'bread',cn:'面包',emoji:'🍞'},{en:'milk',cn:'牛奶',emoji:'🥛'},{en:'cheese',cn:'奶酪',emoji:'🧀'}]}],stories:[{id:'ocean-trip',title:'A Trip Under the Sea',pages:[{art:'🐠',en:'I see a little fish.',cn:'我看见一条小鱼。'},{art:'🐬',en:'The dolphin can swim.',cn:'海豚会游泳。'},{art:'🐢',en:'Hello, sea turtle!',cn:'你好，海龟！'}]}],assets:{}};const b=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='little-english-starter-worlds.lepack.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}

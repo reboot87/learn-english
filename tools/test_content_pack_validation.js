@@ -18,6 +18,13 @@ const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.
 sandbox.validatePack(v1);
 sandbox.validatePack(v2);
 console.log('PASS: valid v1 and v2 content packs');
+const unsafeV1 = JSON.parse(JSON.stringify(v1));
+unsafeV1.courses[0].words[0][1] = '<img src=x>';
+assert.throws(() => sandbox.validatePack(unsafeV1), undefined, 'reject markup in v1 content');
+const duplicateV1 = JSON.parse(JSON.stringify(v1));
+duplicateV1.courses[0].words.push([...duplicateV1.courses[0].words[0]]);
+assert.throws(() => sandbox.validatePack(duplicateV1), undefined, 'reject duplicate v1 words');
+console.log('PASS: v1 content text and vocabulary validation');
 
 function rejects(mutator, label) {
   const value = JSON.parse(JSON.stringify(v2));
