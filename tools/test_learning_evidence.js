@@ -72,7 +72,7 @@ const newerStats={stars:9,learned:['bird']},olderStats={stars:2,learned:['legacy
 sandbox.leMergeProgressStats(newerStats,olderStats);
 assert.strictEqual(olderStats.stars,9,'newer V2 star balance must migrate to legacy UI');
 assert.deepStrictEqual(Array.from(olderStats.learned).sort(),['bird','legacy']);
-assert(html.includes('leMergeProgressStats(v2,data);localStorage.setItem(V2_KEY,JSON.stringify(v2))'), 'every V2 save must synchronize legacy home/reward stats');
+assert(html.includes('leMergeProgressStats(v2,data);recordDay();localStorage.setItem(V2_KEY,JSON.stringify(v2))'), 'every V2 save must synchronize legacy home/reward stats');
 const v2SaveSource=html.slice(html.indexOf('const v2Save='),html.indexOf('function packEscape'));
 assert(v2SaveSource.includes('recordDay()'), 'V2 learning actions must update the shared learning-day count');
 assert(!html.includes("data.stars+=3"), 'daily completion must not double-increment the unified star balance');
