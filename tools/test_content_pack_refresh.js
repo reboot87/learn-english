@@ -55,7 +55,7 @@ const mergedStories=sandbox.leMergePackItems([
 assert.strictEqual(mergedStories.length,1);
 assert.strictEqual(mergedStories[0].title,'New story');
 
-const builtins=[{id:'animals',title:'Animals',words:[]},{id:'ext_old',title:'Stale',__contentPackId:'old-pack',words:[]}];
+const builtins=[{id:'animals',title:'Animals',words:[]},{id:'pack_legacy_animals',title:'Legacy Duplicate',words:[]},{id:'ext_old',title:'Stale',__contentPackId:'old-pack',words:[]}];
 const original=[{id:'old-pack',courses:[{id:'old',title:'Old Course',words:[['cat','猫','🐱']]}]}];
 const first=sandbox.leBuildCourseCatalog(builtins,original);
 assert(first.some(c=>c.id==='ext_old'&&c.title==='Old Course'));
