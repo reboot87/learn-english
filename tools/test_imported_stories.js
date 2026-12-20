@@ -18,14 +18,14 @@ for(let i=normBrace;i<html.length;i++){if(html[i]==='{')normDepth++;if(html[i]==
 assert(normEnd>normStart,'unterminated leNormalizeStoryProgress');
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(html.slice(start,end)+'\n'+html.slice(normStart,normEnd)+'\nglobalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;',sandbox);
+const shelfStart=html.indexOf('function leCollectStoryShelf(');assert(shelfStart>=0,'missing leCollectStoryShelf');const shelfBrace=html.indexOf('{',shelfStart);let shelfDepth=0,shelfEnd=-1;for(let i=shelfBrace;i<html.length;i++){if(html[i]==='{')shelfDepth++;if(html[i]==='}'&&--shelfDepth===0){shelfEnd=i+1;break}}assert(shelfEnd>shelfStart,'unterminated leCollectStoryShelf');\nvm.runInContext(html.slice(start,end)+'\n'+html.slice(normStart,normEnd)+'\nglobalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;globalThis.leCollectStoryShelf=leCollectStoryShelf;',sandbox);
 let normalized=sandbox.leNormalizeStoryProgress({page:99,completed:false},3);
 assert.strictEqual(normalized.page,2);assert.strictEqual(normalized.completed,false);
 normalized=sandbox.leNormalizeStoryProgress({page:0,completed:true},3);
 assert.strictEqual(normalized.page,2,'completed stories resume on final page');assert.strictEqual(normalized.completed,true);
 normalized=sandbox.leNormalizeStoryProgress({page:-4,completed:false},3);
 assert.strictEqual(normalized.page,0);assert.strictEqual(normalized.completed,false);
-const state={page:0,completed:false};
+const shelf=sandbox.leCollectStoryShelf([{id:'builtin-rabbit',title:'Benny and the Little Rabbit',pages:[{en:'Hi',cn:'你好'}]}],[{id:'pack-one',stories:[{id:'ocean',title:'Ocean Story',pages:[{en:'Sea',cn:'海'}]}]}]);\nassert.strictEqual(shelf.length,2);assert.strictEqual(shelf[0]._recordId,'builtin-rabbit');assert.strictEqual(shelf[1]._recordId,'pack-one_ocean');\nconst state={page:0,completed:false};
 assert.strictEqual(sandbox.leStoryProgress(state,3,'prev'),true);
 assert.strictEqual(state.page,0,'previous page must clamp at first page');
 assert.strictEqual(sandbox.leStoryProgress(state,3,'complete'),false,
