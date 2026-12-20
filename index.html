@@ -308,6 +308,7 @@ if(dailyState.sessionDate!==localDateKey()){dailyState={...dailyState,step:0,see
 const dailySave=()=>localStorage.setItem(DAILY_KEY,JSON.stringify(dailyState));
 function dailyApplyListeningAnswer(s,answer){if(s.quizDone||s.gameAnswered)return{accepted:false,correct:false};if(answer!==s.currentTarget)return{accepted:true,correct:false};s.gameAnswered=true;s.gameRound=(s.gameRound||0)+1;if(s.gameRound>=3)s.quizDone=true;return{accepted:true,correct:true,done:s.quizDone}}
 function dailyApplyStoryAnswer(s,answer){if(s.storyDone||s.storyAnswered)return{accepted:false,correct:false};if(answer!==s.storyTarget)return{accepted:true,correct:false};s.storyAnswered=true;s.storyQuizRound=(s.storyQuizRound||0)+1;if(s.storyQuizRound>=2)s.storyDone=true;return{accepted:true,correct:true,done:s.storyDone}}
+function dailyShouldPauseSession(currentScreen,nextScreen){return currentScreen==='daily'&&nextScreen!=='daily'}
 const dailyCourse=()=>V2_COURSES.find(c=>c.id===dailyState.course)||V2_COURSES[0];
 const dailyWords=()=>dailyCourse().words.slice(0,3).map(w=>({id:w[0],cn:w[1],emoji:w[2]}));
 const dailySay=t=>{if(!('speechSynthesis'in window)){toast('当前设备暂不支持语音播放');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;u.pitch=1.08;speechSynthesis.speak(u)};

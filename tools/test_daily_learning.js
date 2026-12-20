@@ -17,11 +17,16 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer')].join('\n') +
-  '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;';
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession')].join('\n') +
+  '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
+
+assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'home'), true);
+assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'parent'), true);
+assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'daily'), false);
+assert.strictEqual(sandbox.dailyShouldPauseSession('home', 'daily'), false);
 
 const game = { currentTarget: 'rabbit', gameRound: 0, gameAnswered: false, quizDone: false };
 let result = sandbox.dailyApplyListeningAnswer(game, 'duck');
@@ -56,4 +61,4 @@ assert.strictEqual(story.storyQuizRound, 2);
 assert.strictEqual(story.storyDone, true);
 assert.strictEqual(sandbox.dailyApplyStoryAnswer(story, 'duck').accepted, false,
   'completed story task must reject additional answers');
-console.log('PASS: daily listening requires three correct answers; story requires two distinct correct answers');
+console.log('PASS: daily listening requires three correct answers; story requires two distinct correct answers; session pauses on navigation');

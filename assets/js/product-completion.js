@@ -187,6 +187,6 @@ const fillParentReport=()=>{let h=[];try{h=JSON.parse(localStorage.getItem('le_d
  const weekAgo=Date.now()-7*86400000;const week=h.filter(x=>Date.parse(x.date+'T00:00:00')>=weekAgo);if($('leSkillSummary'))$('leSkillSummary').textContent=`词汇阶段：认识中 ${counts['认识中']} · 熟悉 ${counts['熟悉']} · 掌握 ${counts['掌握']}。听力记录 ${listening.length} 词（平均 ${listening.length?listenAvg+'%':'暂无'}）；发音记录 ${pronunciation.length} 词（平均 ${pronunciation.length?pronAvg+'分':'暂无'}）。最近7天完成 ${week.length} 次学习。`;
  const advice=recommendedWords(3);if($('leReviewAdvice'))$('leReviewAdvice').textContent=advice.length?'建议优先复习：'+advice.map(x=>x.w.id+(x.m.due&&x.m.due<=Date.now()?'（已到期）':'' )).join('、')+'。':'开始课程后，这里会给出个性化复习建议。'
 };
-const parentScreenBase=window.LEScreen;if(typeof parentScreenBase==='function')window.LEScreen=function(id){parentScreenBase(id);if(id==='parent')fillParentReport()};
+let dailyScreenActive=false;const parentScreenBase=window.LEScreen;if(typeof parentScreenBase==='function')window.LEScreen=function(id){if(dailyScreenActive&&dailyShouldPauseSession('daily',id)){dailyElapsed();dailyState.startedAt=null;dailySave();dailyScreenActive=false}parentScreenBase(id);if(id==='daily'){dailyScreenActive=true;if(dailyState.completedDate!==dailyLocalDate()&&!dailyState.startedAt){dailyState.startedAt=Date.now();dailySave()}}if(id==='parent')fillParentReport()};
 reportRefresh();fillParentReport();
 })();
