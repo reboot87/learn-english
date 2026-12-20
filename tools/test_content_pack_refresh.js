@@ -18,12 +18,16 @@ function extract(name){
 }
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+
-  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;',sandbox);
+vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+
+  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;',sandbox);
 const packs=[{id:'one'},{id:'two'}];
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'one'),true);
 assert.deepStrictEqual(packs.map(p=>p.id),['two']);
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'missing'),false);
+const normalizedV1=sandbox.leNormalizeExportCourse({id:'legacy',title:'Legacy',words:[['cat','猫','🐱']]});
+assert.strictEqual(normalizedV1.words[0].en,'cat');assert.strictEqual(normalizedV1.words[0].cn,'猫');assert.strictEqual(normalizedV1.words[0].emoji,'🐱');
+const normalizedV2=sandbox.leNormalizeExportCourse({id:'modern',title:'Modern',words:[{en:'dog',cn:'狗',emoji:'🐶',audio:'dog-audio'}]});
+assert.strictEqual(normalizedV2.words[0].audio,'dog-audio','v2 media references must be preserved');
 const merged=sandbox.leMergePackItems([
  {courses:[{id:'same',title:'Old'},{id:'one',title:'One'}]},
  {courses:[{id:'same',title:'Updated'},{id:'two',title:'Two'}]}
