@@ -4,7 +4,7 @@ const fs=require('fs');
 const vm=require('vm');
 const assert=require('assert');
 const html=fs.readFileSync('index.html','utf8');
-const marker='function leBuildCourseCatalog(';
+const removeMarker='function leRemoveContentPack(';\nconst removeStart=html.indexOf(removeMarker);\nassert(removeStart>=0,'missing leRemoveContentPack');\nconst removeBrace=html.indexOf('{',removeStart);\nlet removeDepth=0,removeEnd=-1;\nfor(let i=removeBrace;i<html.length;i++){if(html[i]==='{')removeDepth++;if(html[i]==='}'&&--removeDepth===0){removeEnd=i+1;break}}\nassert(removeEnd>removeStart,'unterminated leRemoveContentPack');\nconst removeSandbox={};vm.createContext(removeSandbox);vm.runInContext(html.slice(removeStart,removeEnd)+'\\nglobalThis.leRemoveContentPack=leRemoveContentPack;',removeSandbox);\nconst packs=[{id:'one'},{id:'two'}];\nassert.strictEqual(removeSandbox.leRemoveContentPack(packs,'one'),true);\nassert.deepStrictEqual(packs.map(p=>p.id),['two']);\nassert.strictEqual(removeSandbox.leRemoveContentPack(packs,'missing'),false);\n\nconst marker='function leBuildCourseCatalog(';
 const start=html.indexOf(marker);
 assert(start>=0,'missing leBuildCourseCatalog');
 const brace=html.indexOf('{',start);
