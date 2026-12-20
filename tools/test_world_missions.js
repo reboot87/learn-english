@@ -4,6 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 const assert = require('assert');
 const html = fs.readFileSync('index.html', 'utf8');
+const product = fs.readFileSync('assets/js/product-completion.js', 'utf8');
 function extract(name) {
   const marker = `function ${name}(`;
   const start = html.indexOf(marker);
@@ -15,6 +16,20 @@ function extract(name) {
     if (html[i] === '}' && --depth === 0) return html.slice(start, i + 1);
   }
   throw new Error(`unterminated ${name}`);
+}
+function extractProduct(name) {
+  const marker = `function ${name}(`;
+  const start = product.indexOf(marker);
+  assert(start >= 0, `missing product helper ${name}`);
+  const signatureEnd = product.indexOf('){', start);
+  assert(signatureEnd >= 0, 'missing product helper body: ' + name);
+  const brace = signatureEnd + 1;
+  let depth = 0;
+  for (let i = brace; i < product.length; i++) {
+    if (product[i] === '{') depth++;
+    if (product[i] === '}' && --depth === 0) return product.slice(start, i + 1);
+  }
+  throw new Error(`unterminated product helper ${name}`);
 }
 const sandbox = {};
 vm.createContext(sandbox);
@@ -48,6 +63,20 @@ assert.strictEqual(sandbox.worldCompletionCount(progress,'animal'),2);
 assert.strictEqual(sandbox.worldCompletionCount(progress,'story'),0);
 assert.strictEqual(progress.animal['0'].completedAt,100);
 assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',-1,400),false,'invalid mission indexes are rejected');
+
+const productSandbox={};vm.createContext(productSandbox);
+vm.runInContext(['productWorldMissionKey','productWorldMissionCompleted','productRecordWorldMissionCompletion','productWorldCompletionCount'].map(extractProduct).join('\\n')+'\\nglobalThis.productWorldMissionKey=productWorldMissionKey;globalThis.productWorldMissionCompleted=productWorldMissionCompleted;globalThis.productRecordWorldMissionCompletion=productRecordWorldMissionCompletion;globalThis.productWorldCompletionCount=productWorldCompletionCount;',productSandbox);
+const builtInMission=['Rabbit','Look','兔子','🐰','rabbit'];
+const importedMission=['Story','Hi','你好','📖','story','pack_one_story'];
+const savedWorld={};
+assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld,'forest',builtInMission,500),true);
+assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld,'forest',builtInMission,600),false,'built-in replay must not grant a second reward');
+assert.strictEqual(productSandbox.productRecordWorldMissionCompletion(savedWorld,'story',importedMission,700),true);
+assert.strictEqual(productSandbox.productWorldMissionCompleted(savedWorld,'story',importedMission),true);
+assert.strictEqual(productSandbox.productWorldCompletionCount(savedWorld,'story',[importedMission]),1);
+assert.strictEqual(savedWorld['forest:rabbit'].completedAt,500);
+assert.strictEqual(savedWorld['story:pack_one_story'].completedAt,700,'imported story progress must use a pack-qualified stable ID');
+assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time three-star completion reward');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
