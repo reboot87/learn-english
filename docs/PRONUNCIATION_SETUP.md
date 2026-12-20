@@ -17,7 +17,7 @@
 3. 在副本中填写 Speech resource key 和 region。不要把真实密钥提交到 Git 或放进网页 JavaScript。
 4. 在同一个 PowerShell 窗口执行：`. .\config-azure-speech.ps1`
 5. 再启动 `Start.bat`。
-6. 浏览器访问 `http://localhost:8765`，允许麦克风权限。
+6. 按启动窗口打印的完整地址访问（默认 HTTP 为 `http://localhost:8765`；启用证书后为 HTTPS，端口也可能自动切换），允许麦克风权限。
 
 Azure Speech 计费与可用区域以 Azure 账户和官方服务条款为准。评估音频会发送到所选 Azure Speech 区域处理。
 
