@@ -65,7 +65,7 @@ assert.strictEqual(progress.animal['0'].completedAt,100);
 assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',-1,400),false,'invalid mission indexes are rejected');
 
 const productSandbox={};vm.createContext(productSandbox);
-vm.runInContext(['productWorldMissionKey','productWorldMissionCompleted','productRecordWorldMissionCompletion','productWorldCompletionCount'].map(extractProduct).join('\\n')+'\\nglobalThis.productWorldMissionKey=productWorldMissionKey;globalThis.productWorldMissionCompleted=productWorldMissionCompleted;globalThis.productRecordWorldMissionCompletion=productRecordWorldMissionCompletion;globalThis.productWorldCompletionCount=productWorldCompletionCount;',productSandbox);
+vm.runInContext(['productWorldMissionKey','productWorldMissionCompleted','productRecordWorldMissionCompletion','productWorldCompletionCount'].map(extractProduct).join('\n')+'\nglobalThis.productWorldMissionKey=productWorldMissionKey;globalThis.productWorldMissionCompleted=productWorldMissionCompleted;globalThis.productRecordWorldMissionCompletion=productRecordWorldMissionCompletion;globalThis.productWorldCompletionCount=productWorldCompletionCount;',productSandbox);
 const builtInMission=['Rabbit','Look','兔子','🐰','rabbit'];
 const importedMission=['Story','Hi','你好','📖','story','pack_one_story'];
 const savedWorld={};
