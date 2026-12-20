@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -27,6 +27,13 @@ assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'home'), true);
 assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'parent'), true);
 assert.strictEqual(sandbox.dailyShouldPauseSession('daily', 'daily'), false);
 assert.strictEqual(sandbox.dailyShouldPauseSession('home', 'daily'), false);
+assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, false), true);
+assert.strictEqual(sandbox.dailyShouldResumeSession(false, false, false), false,
+  'must not resume when the daily screen is no longer active');
+assert.strictEqual(sandbox.dailyShouldResumeSession(true, true, false), false,
+  'must not resume while the document is hidden');
+assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, true), false,
+  'must not resume a completed daily session');
 
 const game = { currentTarget: 'rabbit', gameRound: 0, gameAnswered: false, quizDone: false };
 let result = sandbox.dailyApplyListeningAnswer(game, 'duck');
@@ -61,4 +68,4 @@ assert.strictEqual(story.storyQuizRound, 2);
 assert.strictEqual(story.storyDone, true);
 assert.strictEqual(sandbox.dailyApplyStoryAnswer(story, 'duck').accepted, false,
   'completed story task must reject additional answers');
-console.log('PASS: daily listening requires three correct answers; story requires two distinct correct answers; session pauses on navigation');
+console.log('PASS: daily answers, navigation pause, and visibility-based pause/resume conditions');
