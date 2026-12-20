@@ -62,8 +62,8 @@ const newerStats={stars:9,learned:['bird']},olderStats={stars:2,learned:['legacy
 sandbox.leMergeProgressStats(newerStats,olderStats);
 assert.strictEqual(olderStats.stars,9,'newer V2 star balance must migrate to legacy UI');
 assert.deepStrictEqual(Array.from(olderStats.learned).sort(),['bird','legacy']);
-assert(h.includes('leMergeProgressStats(v2,data);localStorage.setItem(V2_KEY,JSON.stringify(v2))'), 'every V2 save must synchronize legacy home/reward stats');
-assert(!h.includes("data.stars+=3"), 'daily completion must not double-increment the unified star balance');
+assert(html.includes('leMergeProgressStats(v2,data);localStorage.setItem(V2_KEY,JSON.stringify(v2))'), 'every V2 save must synchronize legacy home/reward stats');
+assert(!html.includes("data.stars+=3"), 'daily completion must not double-increment the unified star balance');
 
 const a0Progress={};
 assert.strictEqual(sandbox.a0RecordTargetCompletion(a0Progress,'animals-1','rabbit',100),true,'first A0 target completion is saved');
