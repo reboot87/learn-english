@@ -365,7 +365,7 @@ function leSaveMastery(){localStorage.setItem(LE_MASTERY_KEY,JSON.stringify(LE_M
 function leMaster(id,correct){const old=LE_MASTERY[id]||{box:0,due:0,seen:0,correct:0,wrong:0};old.seen++;if(correct){old.correct++;old.box=Math.min(5,old.box+1)}else{old.wrong++;old.box=0}const days=[0,1,2,4,7,14];old.due=Date.now()+days[old.box]*86400000;LE_MASTERY[id]=old;leSaveMastery()}
 function leReviewDueAt(record,now){return !record||!record.due||record.due<=now}
 function leCountDueMastery(mastery,now,knownIds){const known=Array.isArray(knownIds)?new Set(knownIds):null;return Object.entries(mastery||{}).filter(([id,x])=>x&&Number(x.due)>0&&Number(x.due)<=now&&(!known||known.has(id))).length}
-function applyLearningAssessment(id,dimension,correct,track,master){if(typeof track==='function')track(id,dimension,!!correct);if(typeof master==='function')master(id,!!correct);return !!correct}
+function applyLearningAssessment(id,dimension,correct,track,master){if(typeof master==='function')master(id,!!correct);if(typeof track==='function')track(id,dimension,!!correct);return !!correct}
 
 function leDue(id){return leReviewDueAt(LE_MASTERY[id],Date.now())}
 function leNormalizeStoryProgress(value,total){const count=Math.max(1,Number(total)||1),completed=!!value?.completed,page=completed?count-1:Math.max(0,Math.min(count-1,Math.floor(Number(value?.page)||0)));return{page,completed}}
