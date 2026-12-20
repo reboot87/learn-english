@@ -17,7 +17,7 @@ function extract(name) {
   }
   throw new Error(`unterminated ${name}`);
 }
-const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate')].join('\n') +
+const source = [extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime')].join('\n') +
   '\nglobalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
@@ -34,6 +34,14 @@ assert.strictEqual(sandbox.dailyShouldResumeSession(true, true, false), false,
   'must not resume while the document is hidden');
 assert.strictEqual(sandbox.dailyShouldResumeSession(true, false, true), false,
   'must not resume a completed daily session');
+
+const reportState = { courseTimeSpent: { animals: 125 }, historyRecordedCourseTime: {} };
+assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals'), 125);
+assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals'), 0,
+  'opening an already completed daily session must not record the same time twice');
+sandbox.dailyRecordCourseTime(reportState, 'animals', 35);
+assert.strictEqual(sandbox.dailyTakeUnreportedCourseTime(reportState, 'animals'), 35,
+  'only newly accumulated time may be added to the history');
 
 const dateState = { timeDate: '2026-12-20', timeSpent: 300,
   courseTimeSpent: { animals: 180, fruit: 120 }, startedAt: 12345 };
