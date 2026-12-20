@@ -5,6 +5,7 @@ const vm = require('vm');
 const assert = require('assert');
 const html = fs.readFileSync('index.html', 'utf8');
 const product = fs.readFileSync('assets/js/product-completion.js', 'utf8');
+const pronunciation = fs.readFileSync('assets/js/pronunciation-coach.js', 'utf8');
 
 function extract(name) {
   const marker = `function ${name}(`;
@@ -33,8 +34,8 @@ function extractProduct(name) {
   throw new Error(`unterminated product helper ${name}`);
 }
 
-const source = [extractProduct('dailyHistoryWindow'), extract('dailyMergeHomeProgress'), extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
-  '\nglobalThis.dailyHistoryWindow=dailyHistoryWindow;globalThis.dailyMergeHomeProgress=dailyMergeHomeProgress;globalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
+const source = [extractProduct('dailyHistoryWindow'), extract('dailyMergeHomeProgress'), extract('dailyRecordSpeakingResult'), extract('dailyApplyListeningAnswer'), extract('dailyApplyStoryAnswer'), extract('dailyShouldPauseSession'), extract('dailyShouldResumeSession'), extract('dailyRecordCourseTime'), extract('dailyCourseTimeSeconds'), extract('dailyResetTimeForDate'), extract('dailyTakeUnreportedCourseTime'), extract('dailyClearStaleTimer'), extract('dailyUnreportedTotalSeconds'), extract('dailyRolloverPlan'), extract('dailyEnsureCompletionRecord')].join('\n') +
+  '\nglobalThis.dailyHistoryWindow=dailyHistoryWindow;globalThis.dailyMergeHomeProgress=dailyMergeHomeProgress;globalThis.dailyRecordSpeakingResult=dailyRecordSpeakingResult;globalThis.dailyApplyListeningAnswer=dailyApplyListeningAnswer;globalThis.dailyApplyStoryAnswer=dailyApplyStoryAnswer;globalThis.dailyShouldPauseSession=dailyShouldPauseSession;'
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
@@ -143,6 +144,19 @@ sandbox.dailyRecordCourseTime(timed, 'animals', -10);
 assert.strictEqual(sandbox.dailyCourseTimeSeconds(timed, 'animals'), 91,
   'negative elapsed time must never reduce recorded time');
 
+const speaking={step:3,speakingRound:0,speakingDone:[],spoken:[]};
+let speakingResult=sandbox.dailyRecordSpeakingResult(speaking,'animals','rabbit',['rabbit','duck','bird']);
+assert.strictEqual(speakingResult.accepted,true);
+assert.strictEqual(speakingResult.done,false);
+assert.strictEqual(sandbox.dailyRecordSpeakingResult(speaking,'animals','rabbit',['rabbit','duck','bird']).accepted,false,'a scored word cannot be counted twice');
+assert.strictEqual(sandbox.dailyRecordSpeakingResult(speaking,'animals','bird',['rabbit','duck','bird']).accepted,false,'speaking words must be completed in sequence');
+sandbox.dailyRecordSpeakingResult(speaking,'animals','duck',['rabbit','duck','bird']);
+speakingResult=sandbox.dailyRecordSpeakingResult(speaking,'animals','bird',['rabbit','duck','bird']);
+assert.strictEqual(speakingResult.done,true,'three assessed words complete the speaking step');
+assert.deepStrictEqual(Array.from(speaking.spoken),['animals']);
+assert(product.includes("window.LEPronunciation?.setTarget"), 'daily speaking must set the pronunciation coach target');
+assert(pronunciation.includes("record:()=>$('pronunciationRecord')?.click()")&&pronunciation.includes("stop:()=>$('pronunciationStop')?.click()"), 'pronunciation coach must expose record and stop controls to daily session');
+assert(html.includes("window.addEventListener('le:pronunciation-scored'"), 'daily session must advance only after a real pronunciation score event');
 const game = { currentTarget: 'rabbit', gameRound: 0, gameAnswered: false, quizDone: false };
 let result = sandbox.dailyApplyListeningAnswer(game, 'duck');
 assert.strictEqual(result.correct, false);
