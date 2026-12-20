@@ -41,7 +41,7 @@
 - `tools/test_runtime.js`：模拟 WebGL 下的 GLB 蒙皮、动画片段和静态模型兼容性。
 - `tools/verify_release.py`：统一执行资源检查、脚本语法和回归测试。
 
-当前代码提交 `4b8f04d` 的 GitHub Actions 自动验证通过（Verify Little English 和 Pages 部署均成功）。
+当前代码提交 `765078f` 的 GitHub Actions 自动验证通过（Verify Little English 成功；Pages 部署正在执行）。
 
 ## 尚未完成的验收
 
