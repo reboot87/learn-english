@@ -13,10 +13,29 @@ const sandbox = { console, Error, Object, Array, Set, RegExp, String };
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox);
 
+function extractFunction(name) {
+  const marker = `function ${name}(`;
+  const start = html.indexOf(marker);
+  assert(start >= 0, `missing ${name}`);
+  const brace = html.indexOf('{', start);
+  let depth = 0;
+  for (let i = brace; i < html.length; i++) {
+    if (html[i] === '{') depth++;
+    if (html[i] === '}' && --depth === 0) return html.slice(start, i + 1);
+  }
+  throw new Error(`unterminated ${name}`);
+}
+const legacySandbox = {};
+vm.createContext(legacySandbox);
+vm.runInContext(extractFunction('packEscape') + '\\n' + extractFunction('packValidate') +
+  '\\nglobalThis.packValidate=packValidate;', legacySandbox);
 const v1 = JSON.parse(fs.readFileSync('data/content-packs/first-phrases.json', 'utf8'));
 const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.json', 'utf8'));
 sandbox.validatePack(v1);
+legacySandbox.packValidate(v1);
+assert.throws(() => legacySandbox.packValidate({...v1,courses:[{...v1.courses[0],words:v1.courses[0].words.slice(0,2)}]}), undefined, 'legacy v1 importer must reject courses with fewer than three words');
 sandbox.validatePack(v2);
+assert(html.includes('authorWords.length<3'), 'course authoring must require three words for the daily flow');
 console.log('PASS: valid v1 and v2 content packs');
 const shortV1 = JSON.parse(JSON.stringify(v1));
 shortV1.courses[0].words = shortV1.courses[0].words.slice(0, 2);
