@@ -356,7 +356,8 @@ let LE_MASTERY={};try{LE_MASTERY=JSON.parse(localStorage.getItem(LE_MASTERY_KEY)
 let authorWords=[],authorPages=[],authorAssets={};
 const leSafe=x=>String(x??'').trim();
 function leSaveRegistry(){localStorage.setItem(LE_CONTENT_KEY,JSON.stringify(LE_REGISTRY))}
-function leMigrateLegacyPacks(){let changed=false;for(const pack of Array.isArray(installedPacks)?installedPacks:[]){if(!pack||!pack.id||LE_REGISTRY.some(x=>x.id===pack.id))continue;LE_REGISTRY.push(leLegacyPackToRegistry(pack));changed=true}if(changed)leSaveRegistry();return changed}
+function leMergeLegacyRegistry(registry,legacyPacks){const current=Array.isArray(registry)?registry.slice():[],known=new Set(current.map(x=>x&&x.id).filter(Boolean)),migrated=[];for(const pack of Array.isArray(legacyPacks)?legacyPacks:[]){if(!pack||!pack.id||known.has(pack.id))continue;known.add(pack.id);migrated.push(leLegacyPackToRegistry(pack))}return [...migrated,...current]}
+function leMigrateLegacyPacks(){const merged=leMergeLegacyRegistry(LE_REGISTRY,installedPacks);if(merged.length===LE_REGISTRY.length)return false;LE_REGISTRY=merged;leSaveRegistry();return true}
 leMigrateLegacyPacks();
 
 function leSaveMastery(){localStorage.setItem(LE_MASTERY_KEY,JSON.stringify(LE_MASTERY))}

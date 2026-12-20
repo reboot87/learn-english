@@ -18,8 +18,13 @@ function extract(name){
 }
 const sandbox={};
 vm.createContext(sandbox);
-vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+'\n'+extract('leDailyEligibleCourses')+'\n'+extract('leLegacyPackToRegistry')+'\n'+extract('lePackSummary')+
-  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;globalThis.leDailyEligibleCourses=leDailyEligibleCourses;globalThis.leLegacyPackToRegistry=leLegacyPackToRegistry;globalThis.lePackSummary=lePackSummary;',sandbox);
+vm.runInContext(extract('leRemoveContentPack')+'\n'+extract('leBuildCourseCatalog')+'\n'+extract('leMergePackItems')+'\n'+extract('leNormalizeExportCourse')+'\n'+extract('leDailyEligibleCourses')+'\n'+extract('leLegacyPackToRegistry')+'\n'+extract('leMergeLegacyRegistry')+'\n'+extract('lePackSummary')+
+  '\nglobalThis.leRemoveContentPack=leRemoveContentPack;globalThis.leBuildCourseCatalog=leBuildCourseCatalog;globalThis.leMergePackItems=leMergePackItems;globalThis.leNormalizeExportCourse=leNormalizeExportCourse;globalThis.leDailyEligibleCourses=leDailyEligibleCourses;globalThis.leLegacyPackToRegistry=leLegacyPackToRegistry;globalThis.leMergeLegacyRegistry=leMergeLegacyRegistry;globalThis.lePackSummary=lePackSummary;',sandbox);
+const currentPack={id:'new-pack',name:'New',courses:[{id:'animals',title:'New Animals',words:[]}]};
+const mergedRegistry=sandbox.leMergeLegacyRegistry([currentPack],[{id:'old-pack',name:'Old',courses:[],stories:[]},{id:'new-pack',name:'Duplicate',courses:[],stories:[]}]);
+assert.strictEqual(mergedRegistry[0].id,'old-pack','legacy packs must be placed before current packs');
+assert.strictEqual(mergedRegistry[1].id,'new-pack','existing current pack must be preserved');
+assert.strictEqual(mergedRegistry.length,2,'same pack IDs must not be migrated twice');
 const legacy=sandbox.leLegacyPackToRegistry({id:'legacy-pack',name:'Legacy Pack',courses:[{id:'pack_legacy-pack_animals',sourceId:'animals',title:'Animals',words:[['cat','猫','🐱'],['dog','狗','🐶'],['bird','鸟','🐦']]}],stories:[{id:'pack_legacy-pack_story',sourceId:'story',title:'Story',pages:[{en:'Hi',cn:'你好'},{en:'Bye',cn:'再见'}]}]});
 assert.strictEqual(legacy.version,1);
 assert.strictEqual(legacy.courses[0].id,'animals');
