@@ -176,4 +176,6 @@ assert.strictEqual(story.storyQuizRound, 2);
 assert.strictEqual(story.storyDone, true);
 assert.strictEqual(sandbox.dailyApplyStoryAnswer(story, 'duck').accepted, false,
   'completed story task must reject additional answers');
+assert(product.includes("window.addEventListener('pagehide',pauseDailyForLifecycle)"), 'daily timer must pause on pagehide');
+assert(product.includes("window.addEventListener('pageshow'"), 'daily timer must resume after bfcache/pageshow restoration');
 console.log('PASS: daily answers, lifecycle timing, per-course accounting, and local-date rollover');
