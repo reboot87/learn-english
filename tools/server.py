@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from pathlib import Path
-import os, json, base64, urllib.parse, threading, socket, webbrowser
+import os, json, base64, urllib.parse, threading, socket, webbrowser, ssl
 ROOT=Path(__file__).resolve().parents[1]
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw): super().__init__(*a,directory=str(ROOT),**kw)
@@ -44,36 +44,81 @@ class Handler(SimpleHTTPRequestHandler):
         except (URLError,TimeoutError) as e: self._json(502,{'error':'无法连接发音评分服务，请检查网络后重试。'})
         except (ValueError,KeyError) as e: self._json(400,{'error':'录音数据格式无效。'})
         except Exception as e: self._json(500,{'error':'本地评分服务发生错误：'+str(e)[:180]})
-def create_server(host='0.0.0.0', start_port=8765, attempts=40):
+def resolve_tls_config(environ=None):
+    env=os.environ if environ is None else environ
+    cert=str(env.get('LE_HTTPS_CERT','')).strip()
+    key=str(env.get('LE_HTTPS_KEY','')).strip()
+    if bool(cert)!=bool(key):
+        raise ValueError('LE_HTTPS_CERT 和 LE_HTTPS_KEY 必须同时配置。')
+    if cert and not Path(cert).is_file():
+        raise FileNotFoundError(f'HTTPS 证书文件不存在：{cert}')
+    if key and not Path(key).is_file():
+        raise FileNotFoundError(f'HTTPS 私钥文件不存在：{key}')
+    return (cert or None,key or None)
+
+def create_server(host='0.0.0.0', start_port=8765, attempts=40, certfile=None, keyfile=None):
+    if certfile is None and keyfile is None:
+        certfile,keyfile=resolve_tls_config()
+    elif bool(certfile)!=bool(keyfile):
+        raise ValueError('HTTPS 证书和私钥必须同时配置。')
     last_error=None
     for port in range(start_port, start_port+attempts):
         try:
-            return ThreadingHTTPServer((host, port), Handler)
+            server=ThreadingHTTPServer((host, port), Handler)
+            if certfile and keyfile:
+                try:
+                    context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+                    context.load_cert_chain(certfile=certfile,keyfile=keyfile)
+                    server.socket=context.wrap_socket(server.socket,server_side=True)
+                except Exception:
+                    server.server_close()
+                    raise
+            return server
         except OSError as exc:
             last_error=exc
             if getattr(exc, 'errno', None) not in (48, 98, 10048):
                 raise
     raise RuntimeError(f'端口 {start_port}-{start_port+attempts-1} 均不可用，请关闭旧版 Little English 服务后重试。') from last_error
 
-if __name__=='__main__':
-    server=create_server()
-    port=server.server_address[1]
-    print('============================================')
-    print(' Little English 本地服务已启动')
-    print(f' 本机访问：http://localhost:{port}/')
+def get_lan_ip():
     try:
-        lan_ip=socket.gethostbyname(socket.gethostname())
-        if lan_ip and not lan_ip.startswith('127.'):
-            print(f' iPad 局域网访问：http://{lan_ip}:{port}/')
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:
+            probe.connect(('8.8.8.8',80))
+            ip=probe.getsockname()[0]
+            if ip and not ip.startswith('127.'):
+                return ip
     except OSError:
         pass
+    try:
+        ip=socket.gethostbyname(socket.gethostname())
+        if ip and not ip.startswith('127.'):
+            return ip
+    except OSError:
+        pass
+    return None
+
+if __name__=='__main__':
+    certfile,keyfile=resolve_tls_config()
+    server=create_server(certfile=certfile,keyfile=keyfile)
+    port=server.server_address[1]
+    scheme='https' if certfile and keyfile else 'http'
+    print('============================================')
+    print(' Little English 本地服务已启动')
+    print(f' 本机访问：{scheme}://localhost:{port}/')
+    lan_ip=get_lan_ip()
+    if lan_ip:
+        print(f' iPad 局域网访问：{scheme}://{lan_ip}:{port}/')
     if port != 8765:
         print(f' 注意：默认端口 8765 已被占用，当前自动切换到 {port}，请使用上面的新地址。')
-    print(' 麦克风权限：iPad Safari 通常需要 HTTPS；本机 localhost 可使用安全上下文。')
+    if scheme=='https':
+        print(' HTTPS 已启用；请确保 iPad 已安装并完全信任对应根证书。')
+    else:
+        print(' 麦克风权限：iPad Safari 需要受信任 HTTPS；本机 localhost 可使用安全上下文。')
+        print(' 如需 iPad 发音录音，请按 docs/PRONUNCIATION_SETUP.md 配置本地 HTTPS 证书。')
     print(' 按 Ctrl+C 停止服务。')
     print('============================================', flush=True)
     if os.environ.get('LE_NO_BROWSER') != '1':
-        try: webbrowser.open(f'http://localhost:{port}/')
+        try: webbrowser.open(f'{scheme}://localhost:{port}/')
         except Exception: pass
     try: server.serve_forever()
     except KeyboardInterrupt: pass

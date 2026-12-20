@@ -46,3 +46,37 @@ iPad Safari 的麦克风录音通常要求安全上下文（HTTPS）。当前本
 - 若 Azure 未配置、网络失败、麦克风不可用或服务没有返回有效分数，孩子可重试，但不会被记为完成。
 
 > 当前每日课程评分要求三个目标词均获得一次有效评分。正式面向低龄儿童上线前，建议在家长设置中提供“跳过发音评分”选项，以适应麦克风不可用、语言发展差异和无障碍需求；跳过应标记为家长豁免，而不是生成虚假分数。
+
+
+## iPad Safari 受信任 HTTPS（启用麦克风）
+
+iPad 通过局域网 IP 访问 HTTP 页面时，Safari 通常不会开放麦克风。电脑上的 localhost 可以用于开发，但 iPad 应使用受信任的 HTTPS 证书。
+
+### 使用 mkcert 生成本地证书
+
+1. 在 Windows 安装 mkcert，并在 PowerShell 执行 `mkcert -install`，创建本机开发 CA。
+2. 查出电脑当前 Wi-Fi IPv4 地址（例如 `192.168.1.20`）。
+3. 在项目根目录执行：
+
+```powershell
+New-Item -ItemType Directory -Force .\certs | Out-Null
+mkcert -cert-file .\certs\little-english-cert.pem -key-file .\certs\little-english-key.pem localhost 127.0.0.1 192.168.1.20
+mkcert -CAROOT
+```
+
+将上面命令中的示例 IP 替换为电脑实际局域网 IP。证书和私钥保存在被 Git 忽略的 `certs/` 目录。
+
+4. 从 `mkcert -CAROOT` 输出目录中取出 `rootCA.pem`，通过 AirDrop 等方式传到 iPad。
+5. 在 iPad 打开证书并安装描述文件，然后进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该根证书启用完全信任。
+6. 重新运行 `Start.bat`。启动器检测到 `certs/little-english-cert.pem` 和 `certs/little-english-key.pem` 后自动启用 HTTPS。
+7. iPad Safari 打开控制台显示的 `https://电脑局域网IP:8765/`，允许麦克风。
+
+也可以不使用固定文件名，通过环境变量指定证书和私钥：
+
+```powershell
+$env:LE_HTTPS_CERT=(Resolve-Path .\certs\little-english-cert.pem).Path
+$env:LE_HTTPS_KEY=(Resolve-Path .\certs\little-english-key.pem).Path
+py -3 .\tools\server.py
+```
+
+不要把根 CA 私钥、服务器私钥或 PFX 文件提交到 Git。证书过期或电脑局域网 IP 改变时，需要重新生成包含新 IP SAN 的证书，并在 iPad 重新信任根证书。
