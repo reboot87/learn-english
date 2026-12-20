@@ -18,8 +18,8 @@ function extract(name) {
 }
 const sandbox = {};
 vm.createContext(sandbox);
-vm.runInContext(extract('worldAnswerTransition')+'\n'+extract('worldRetryTransition')+
-  '\nglobalThis.worldAnswerTransition=worldAnswerTransition;globalThis.worldRetryTransition=worldRetryTransition;',sandbox);
+vm.runInContext(extract('worldAnswerTransition')+'\n'+extract('worldRetryTransition')+'\n'+extract('worldRecordCompletion')+'\n'+extract('worldCompletionCount')+
+  '\nglobalThis.worldAnswerTransition=worldAnswerTransition;globalThis.worldRetryTransition=worldRetryTransition;globalThis.worldRecordCompletion=worldRecordCompletion;globalThis.worldCompletionCount=worldCompletionCount;',sandbox);
 const worldStart=html.indexOf('const WORLD_MISSIONS={');
 const worldEnd=html.indexOf('function leBuildWorldScreen',worldStart);
 assert(worldStart>=0&&worldEnd>worldStart,'missing world mission catalog');
@@ -39,6 +39,15 @@ for(const key of ['animal','story','yummy','ocean']){
 }
 assert(html.includes("['yummyWorld','yummy']")&&html.includes("['oceanWorld','ocean']"),
   'Yummy Town and Ocean World must have dedicated routes');
+
+const progress={};
+assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',0,100),true,'first completion is persisted');
+assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',0,200),false,'replay must not award duplicate completion');
+assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',1,300),true);
+assert.strictEqual(sandbox.worldCompletionCount(progress,'animal'),2);
+assert.strictEqual(sandbox.worldCompletionCount(progress,'story'),0);
+assert.strictEqual(progress.animal['0'].completedAt,100);
+assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',-1,400),false,'invalid mission indexes are rejected');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
