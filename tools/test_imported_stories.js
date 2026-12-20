@@ -21,8 +21,8 @@ vm.createContext(sandbox);
 vm.runInContext(
   extract('leStoryProgress')+'\n'+
   extract('leNormalizeStoryProgress')+'\n'+
-  extract('leCollectStoryShelf')+'\n'+
-  'globalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;globalThis.leCollectStoryShelf=leCollectStoryShelf;',
+  extract('leCollectStoryShelf')+'\n'+extract('leBuildBuiltinStories')+'\n'+
+  'globalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;globalThis.leCollectStoryShelf=leCollectStoryShelf;globalThis.leBuildBuiltinStories=leBuildBuiltinStories;',
   sandbox
 );
 let normalized=sandbox.leNormalizeStoryProgress({page:99,completed:false},3);
@@ -34,6 +34,12 @@ assert.strictEqual(normalized.completed,true);
 normalized=sandbox.leNormalizeStoryProgress({page:-4,completed:false},3);
 assert.strictEqual(normalized.page,0);
 assert.strictEqual(normalized.completed,false);
+const builtin=sandbox.leBuildBuiltinStories([{en:'Rabbit',cn:'兔子'},{en:'Duck',cn:'鸭子'},{en:'Bird',cn:'小鸟'},{en:'Hello',cn:'你好'}]);
+assert.strictEqual(builtin.length,4,'the built-in story shelf must cover the four learning worlds');
+assert(builtin.every(story=>story.pages.length>=3),'every built-in story needs multiple pages');
+assert.strictEqual(builtin[1].id,'builtin-yummy');
+assert.strictEqual(builtin[2].id,'builtin-ocean');
+assert.strictEqual(builtin[3].id,'builtin-forest');
 const shelf=sandbox.leCollectStoryShelf(
   [{id:'builtin-rabbit',title:'Benny and the Little Rabbit',pages:[{en:'Hi',cn:'你好'}]}],
   [{id:'pack-one',stories:[{id:'ocean',title:'Ocean Story',pages:[{en:'Sea',cn:'海'}]}]}]
