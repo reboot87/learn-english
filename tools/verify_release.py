@@ -180,7 +180,7 @@ if a0.get('schema') != 'little-english-a0-curriculum' or len(a0.get('stages', []
     fail('A0 curriculum must define four progressive stages')
 if sum(len(stage.get('units', [])) for stage in a0['stages']) != 8:
     fail('A0 curriculum must define eight units')
-for token in ("['animalWorld','animal']", "curriculumSection.id='curriculum'", "data-world-answer", "leMaster(it.word,ok)", "data-curriculum-world"):
+for token in ("['animalWorld','animal']", "curriculumSection.id='curriculum'", "data-world-answer", "window.LERecordAssessmentResult?.(it.word,'comprehension',ok)", "data-curriculum-world"):
     if token not in html:
         fail(f'A0 learning experience missing: {token}')
 for world in ('animal:', 'story:', 'yummy:', 'ocean:'):
