@@ -29,4 +29,5 @@ calls.length=0;
 sandbox.applyLearningAssessment('duck','comprehension',false,track,master);
 assert.deepStrictEqual(calls,[['track','duck','comprehension',false],['master','duck',false]]);
 assert.strictEqual(sandbox.leCountDueMastery({a:{due:0},b:{due:10},c:{due:11},d:{}},10),1);
+assert.strictEqual(sandbox.leCountDueMastery({a:{due:5},b:{due:10}},10,['b']),1,'removed words must not affect the current library due count');
 console.log('PASS: assessment evidence updates mastery and due counts exclude unscheduled records');
