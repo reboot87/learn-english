@@ -43,7 +43,8 @@
         "修复旧版首页/奖励屋/家长中心使用data.stars和data.learned、V2学习活动使用v2.stars和v2.learned导致星星与已学词汇数量分裂的问题；迁移时合并两套数据并统一保存。",
         "修复故事城堡世界入口中的导入故事每次重读都重复发放星星的问题；现在按内容包ID记录首次完成并在书架显示完成状态。",
         "修复每日15分钟学习完成后首页今日任务进度仍只读取旧版学习记录、没有反映本次目标词的问题。",
-        "修复故事城堡世界入口阅读导入故事时页码仅保存在临时变量、离开后无法继续的问题；现在与故事书架共用本地阅读进度。"
+        "修复故事城堡世界入口阅读导入故事时页码仅保存在临时变量、离开后无法继续的问题；现在与故事书架共用本地阅读进度。",
+        "修复从故事书架完成故事后再从世界入口打开仍可能重复领奖励的问题；两条入口现在共享完成状态和奖励去重记录。"
       ],
       "knownLimitations": [
         "真实浏览器逐页点击、Windows用户环境和iPad Safari触控/音频验收仍需实际设备完成。",
@@ -79,7 +80,8 @@
         "tools/test_learning_evidence.js新增双存储星星余额取高、已学词汇合并去重和V2保存同步回归测试。",
         "tools/test_world_missions.js新增导入故事奖励幂等性、内容包ID隔离和世界完成数量统计测试。",
         "tools/test_daily_learning.js新增每日目标词合并到首页进度、去重和空历史兼容测试。",
-        "tools/test_world_missions.js验证实际世界故事阅读器复用leLoadStoryProgress/leSaveStoryProgress；tools/test_imported_stories.js覆盖页码边界与完成状态恢复。"
+        "tools/test_world_missions.js验证实际世界故事阅读器复用leLoadStoryProgress/leSaveStoryProgress；tools/test_imported_stories.js覆盖页码边界与完成状态恢复。",
+        "tools/test_world_missions.js新增故事书架与世界入口之间的完成状态/奖励去重交叉测试。"
       ]
     },
     {

@@ -80,7 +80,10 @@ assert(product.includes('v2.stars+=3'), 'world missions should grant a one-time 
 const storyHistory=[],storyProgress={};
 assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyProgress,storyHistory,'pack_one_story',800),true,'first imported-story completion grants one reward');
 assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyProgress,storyHistory,'pack_one_story',900),false,'re-reading an imported story must not grant duplicate stars');
-assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story'),true);
+assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story',storyHistory),true);
+const shelfHistory=[{id:'pack_one_story',kind:'imported-story',at:750}];
+assert.strictEqual(productSandbox.productWorldStoryCompleted({},'pack_one_story',shelfHistory),true,'story shelf completion must be visible to the world route');
+assert.strictEqual(productSandbox.productRecordWorldStoryReward({},shelfHistory,'pack_one_story',950),false,'the world route must not re-award a story already completed in the shelf');
 storyHistory.length=0;
 assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story'),true,'reward protection must survive bounded recent-history trimming');
 assert.strictEqual(productSandbox.productWorldCompletionCount(storyProgress,'story',[importedMission],storyHistory),1,'completed imported stories appear in world progress');
