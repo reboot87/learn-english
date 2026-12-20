@@ -1,0 +1,49 @@
+{
+  "schema": "little-english-content-pack",
+  "version": 2,
+  "pack": {
+    "id": "starter-worlds",
+    "name": "Little English 探索世界内容包",
+    "description": "海洋动物、美味食物和互动故事"
+  },
+  "courses": [
+    {
+      "id": "ocean-life",
+      "title": "海洋动物",
+      "en": "OCEAN FRIENDS",
+      "emoji": "🐠",
+      "words": [
+        {"en":"fish","cn":"鱼","emoji":"🐟"},
+        {"en":"whale","cn":"鲸鱼","emoji":"🐳"},
+        {"en":"dolphin","cn":"海豚","emoji":"🐬"},
+        {"en":"turtle","cn":"海龟","emoji":"🐢"},
+        {"en":"shark","cn":"鲨鱼","emoji":"🦈"}
+      ]
+    },
+    {
+      "id": "yummy-food",
+      "title": "美味食物",
+      "en": "YUMMY FOOD",
+      "emoji": "🍎",
+      "words": [
+        {"en":"apple","cn":"苹果","emoji":"🍎"},
+        {"en":"banana","cn":"香蕉","emoji":"🍌"},
+        {"en":"bread","cn":"面包","emoji":"🍞"},
+        {"en":"milk","cn":"牛奶","emoji":"🥛"},
+        {"en":"cheese","cn":"奶酪","emoji":"🧀"}
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "ocean-trip",
+      "title": "A Trip Under the Sea",
+      "pages": [
+        {"art":"🐠","en":"I see a little fish.","cn":"我看见一条小鱼。"},
+        {"art":"🐬","en":"The dolphin can swim.","cn":"海豚会游泳。"},
+        {"art":"🐢","en":"Hello, sea turtle!","cn":"你好，海龟！"}
+      ]
+    }
+  ],
+  "assets": {}
+}

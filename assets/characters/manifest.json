@@ -1,0 +1,48 @@
+{
+  "assetPack": "Little English Character Pack v1.1",
+  "style": "B+D: premium 3D cartoon game world + soft toy-like character materials",
+  "format": "PNG RGBA transparent cutouts",
+  "characters": [
+    {
+      "id": "benny",
+      "name": "Benny",
+      "role": "AI teacher mascot",
+      "file": "assets/characters/benny/benny_front.png",
+      "states": [
+        "front concept"
+      ]
+    },
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "role": "lesson character",
+      "file": "assets/characters/rabbit/rabbit_front.png",
+      "states": [
+        "front concept"
+      ]
+    },
+    {
+      "id": "duck",
+      "name": "Duck",
+      "role": "lesson character",
+      "file": "assets/characters/duck/duck_front.png",
+      "states": [
+        "front concept"
+      ]
+    },
+    {
+      "id": "bird",
+      "name": "Bird",
+      "role": "lesson character",
+      "file": "assets/characters/bird/bird_front.png",
+      "states": [
+        "front concept"
+      ]
+    }
+  ],
+  "limitations": [
+    "These are 2D transparent character cutouts, not rigged 3D models.",
+    "No skeletal animation clips are included; the app currently applies lightweight CSS idle/bounce motion.",
+    "The character sheet is the common visual source; individual files are crops from that sheet."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "lessonId": "animal_001",
+  "title": "Meet the Rabbit",
+  "world": "animal_forest",
+  "targetAge": 5,
+  "durationMinutes": 3,
+  "learningGoals": ["听辨 rabbit", "将 rabbit 与兔子形象对应", "尝试模仿 rabbit"],
+  "words": [
+    {"id":"rabbit","word":"Rabbit","translation":"兔子","audioText":"Rabbit","asset":"../assets/characters/rabbit_reference.png"},
+    {"id":"duck","word":"Duck","translation":"鸭子","audioText":"Duck"},
+    {"id":"bird","word":"Bird","translation":"小鸟","audioText":"Bird"}
+  ],
+  "activities": ["listen", "repeat", "find_object", "reward"],
+  "successPolicy": "鼓励尝试，不因发音识别失败而扣分；语音识别仅作辅助反馈。"
+}

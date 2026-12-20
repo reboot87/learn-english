@@ -1,0 +1,68 @@
+{
+  "schema": "little-english-content-pack",
+  "version": 1,
+  "pack": {
+    "id": "first-phrases",
+    "name": "我的第一组英语短句",
+    "description": "适合零基础儿童的短句和日常表达"
+  },
+  "courses": [
+    {
+      "id": "first-phrases",
+      "title": "我的第一组短句",
+      "en": "MY FIRST PHRASES",
+      "emoji": "💬",
+      "color": "#eef7ff",
+      "words": [
+        [
+          "hello",
+          "你好",
+          "👋"
+        ],
+        [
+          "thank you",
+          "谢谢",
+          "💝"
+        ],
+        [
+          "good morning",
+          "早上好",
+          "🌞"
+        ],
+        [
+          "please",
+          "请",
+          "🙏"
+        ],
+        [
+          "goodbye",
+          "再见",
+          "👋"
+        ]
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "benny-breakfast",
+      "title": "Benny 的早餐",
+      "pages": [
+        {
+          "art": "🐻🌞",
+          "en": "Good morning, Benny!",
+          "cn": "早上好，Benny！"
+        },
+        {
+          "art": "🥛🍞",
+          "en": "I like milk and bread.",
+          "cn": "我喜欢牛奶和面包。"
+        },
+        {
+          "art": "🐻😋",
+          "en": "Yummy! Thank you!",
+          "cn": "真好吃！谢谢！"
+        }
+      ]
+    }
+  ]
+}

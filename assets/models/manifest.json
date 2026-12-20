@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "assetPack": "Little English Character Models",
+  "version": "1.6.0",
+  "format": "glb",
+  "models": [
+    {"id":"benny","file":"benny_rigged.glb","displayName":"Benny","role":"English teacher bear","status":"skinned_procedural_prototype","rigged":true,"jointCount":18,"animations":["Idle","Wave","Point","Jump","Clap","Talk"]},
+    {"id":"rabbit","file":"rabbit.glb","displayName":"Rabbit","role":"Animal Forest learner character","status":"static_mesh_prototype","rigged":false,"animations":[]},
+    {"id":"duck","file":"duck.glb","displayName":"Duck","role":"Animal Forest learner character","status":"static_mesh_prototype","rigged":false,"animations":[]},
+    {"id":"bird","file":"bird.glb","displayName":"Bird","role":"Animal Forest learner character","status":"static_mesh_prototype","rigged":false,"animations":[]}
+  ],
+  "technicalNotes": [
+    "The app includes a local WebGL1 renderer with GPU skinning and glTF animation sampling for Benny.",
+    "Benny's geometry is a procedural art blockout and is not a final Blender sculpt.",
+    "Rabbit, Duck, and Bird remain static GLB meshes.",
+    "The app does not load external rendering libraries or model assets from a CDN."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "asset": "Benny character animation system",
+  "version": "1.6.0",
+  "lessonFallback": {
+    "format": "inline-svg-rig",
+    "rigType": "2D hierarchical transform rig",
+    "facialControls": ["happy", "talk", "surprised", "blink"],
+    "purpose": "Accessible visual fallback when WebGL is unavailable"
+  },
+  "primary3D": {
+    "format": "glTF 2.0 Binary",
+    "file": "assets/models/benny_rigged.glb",
+    "rigType": "18-joint skinned mesh",
+    "vertexAttributes": ["POSITION", "NORMAL", "JOINTS_0", "WEIGHTS_0", "COLOR_0"],
+    "animations": ["Idle", "Wave", "Point", "Jump", "Clap", "Talk"]
+  },
+  "eventMapping": {
+    "lesson_enter": "Wave",
+    "animal_selected": "Point",
+    "speech_synthesis": "Talk",
+    "reward": "Jump",
+    "correct_answer": "Clap"
+  },
+  "runtime": "Local WebGL1 skinning and animation sampler integrated; classroom and Studio share one canvas instance.",
+  "note": "3D geometry is a procedural blockout. SVG remains as fallback; final Blender sculpt, groomed fur, facial blend shapes, crossfade, and physical iPad visual validation remain future work."
+}

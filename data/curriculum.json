@@ -1,0 +1,65 @@
+{
+  "app": "Little English",
+  "version": "1.1.0",
+  "dailyGoalMinutes": 15,
+  "worlds": [
+    {
+      "id": "animal_forest",
+      "title": "Animal Forest",
+      "lessons": [
+        "rabbit",
+        "duck",
+        "bird"
+      ]
+    },
+    {
+      "id": "story_castle",
+      "title": "Story Castle",
+      "lessons": [
+        "rabbit_story"
+      ]
+    },
+    {
+      "id": "yummy_town",
+      "title": "Yummy Town",
+      "status": "prototype"
+    },
+    {
+      "id": "ocean_world",
+      "title": "Ocean World",
+      "status": "prototype"
+    }
+  ],
+  "words": [
+    {
+      "id": "rabbit",
+      "word": "Rabbit",
+      "translation": "兔子",
+      "emoji": "🐰",
+      "tts": "Rabbit",
+      "characterImage": "assets/characters/rabbit/rabbit_front.png"
+    },
+    {
+      "id": "duck",
+      "word": "Duck",
+      "translation": "小鸭子",
+      "emoji": "🐥",
+      "tts": "Duck",
+      "characterImage": "assets/characters/duck/duck_front.png"
+    },
+    {
+      "id": "bird",
+      "word": "Bird",
+      "translation": "小鸟",
+      "emoji": "🐦",
+      "tts": "Bird",
+      "characterImage": "assets/characters/bird/bird_front.png"
+    }
+  ],
+  "learningPrinciples": [
+    "listen_first",
+    "repeat_without_pressure",
+    "short_sessions",
+    "positive_feedback"
+  ]
+}

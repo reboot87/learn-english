@@ -1,0 +1,125 @@
+{
+  "version": "2.2.0",
+  "dailyGoalMinutes": 15,
+  "principles": [
+    "listen_first",
+    "short_sessions",
+    "repeat_without_pressure",
+    "positive_feedback",
+    "spaced_review"
+  ],
+  "courses": [
+    {
+      "id": "animals",
+      "title": "动物朋友",
+      "level": 1,
+      "words": [
+        "rabbit",
+        "duck",
+        "bird",
+        "cat",
+        "dog",
+        "fish",
+        "horse",
+        "cow",
+        "pig",
+        "sheep"
+      ]
+    },
+    {
+      "id": "fruit",
+      "title": "美味水果",
+      "level": 1,
+      "words": [
+        "apple",
+        "banana",
+        "orange",
+        "grape",
+        "pear",
+        "watermelon",
+        "lemon",
+        "peach",
+        "strawberry",
+        "mango"
+      ]
+    },
+    {
+      "id": "colors",
+      "title": "缤纷颜色",
+      "level": 1,
+      "words": [
+        "red",
+        "blue",
+        "yellow",
+        "green",
+        "pink",
+        "purple",
+        "black",
+        "white",
+        "brown",
+        "gray"
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "快乐数字",
+      "level": 1,
+      "words": [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten"
+      ]
+    },
+    {
+      "id": "family",
+      "title": "我的家人",
+      "level": 1,
+      "words": [
+        "mom",
+        "dad",
+        "baby",
+        "grandma",
+        "grandpa",
+        "family",
+        "sister",
+        "brother",
+        "uncle",
+        "aunt"
+      ]
+    },
+    {
+      "id": "food",
+      "title": "好吃的食物",
+      "level": 1,
+      "words": [
+        "bread",
+        "milk",
+        "egg",
+        "rice",
+        "cake",
+        "juice",
+        "noodles",
+        "soup",
+        "cheese",
+        "water"
+      ]
+    }
+  ],
+  "practiceModes": [
+    "listen_and_find",
+    "word_choice",
+    "memory_pairs"
+  ],
+  "review": {
+    "intervalHours": 20,
+    "fallback": "review_all_learned"
+  },
+  "contentNotes": "60 starter words across six themes; daily lesson selects three target words per session."
+}

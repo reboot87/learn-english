@@ -1,0 +1,28 @@
+{
+  "asset": "Benny",
+  "version": "1.6.0",
+  "format": "glTF 2.0 Binary",
+  "file": "benny_rigged.glb",
+  "rig": {
+    "jointCount": 18,
+    "skin": "BennyArmature",
+    "attributes": ["POSITION", "NORMAL", "JOINTS_0", "WEIGHTS_0", "COLOR_0"]
+  },
+  "animations": ["Idle", "Wave", "Point", "Jump", "Clap", "Talk"],
+  "facialControls": ["Jaw", "Brow_L", "Brow_R", "Ear_L", "Ear_R"],
+  "runtime": {
+    "skinning": "GPU vertex shader",
+    "animationSampling": "linear interpolation with quaternion slerp",
+    "classroomCanvas": "shared WebGL canvas moved between Studio and Animal Forest",
+    "fallback": "layered SVG rig retained under lesson canvas"
+  },
+  "status": "Skinned GLB and in-app animation runtime integrated. Geometry remains a procedural character blockout; final Blender sculpt, groomed fur, facial blend shapes, and animation crossfades are not included.",
+  "limitations": [
+    "Procedural geometry rather than production sculpt/retopology",
+    "No groomed fur simulation",
+    "No production facial blend shapes",
+    "No animation crossfade or motion graph",
+    "Rabbit, Duck, and Bird remain static GLBs",
+    "Physical iPad Safari visual validation remains required"
+  ]
+}

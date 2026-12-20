@@ -1,0 +1,123 @@
+{
+  "schema": "little-english-a0-curriculum",
+  "version": 1,
+  "targetAge": "5+",
+  "level": "A0",
+  "dailyMinutes": 15,
+  "principles": [
+    "listen-first",
+    "one-new-language-goal-at-a-time",
+    "repeat-without-pressure",
+    "comprehension-before-production",
+    "positive-feedback"
+  ],
+  "stages": [
+    {
+      "id": "A0-1",
+      "title": "我的第一批词语",
+      "goal": "理解并听辨熟悉物品和动物",
+      "units": [
+        {
+          "id": "animals-1",
+          "world": "animal_forest",
+          "title": "动物朋友",
+          "lessons": [
+            "rabbit",
+            "duck",
+            "bird"
+          ]
+        },
+        {
+          "id": "food-1",
+          "world": "yummy_town",
+          "title": "早餐和食物",
+          "lessons": [
+            "milk",
+            "bread",
+            "apple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A0-2",
+      "title": "颜色、数字和描述",
+      "goal": "听懂简单属性和数量",
+      "units": [
+        {
+          "id": "colors-1",
+          "world": "animal_forest",
+          "title": "颜色发现",
+          "lessons": [
+            "red",
+            "blue",
+            "yellow"
+          ]
+        },
+        {
+          "id": "numbers-1",
+          "world": "story_castle",
+          "title": "数一数",
+          "lessons": [
+            "one",
+            "two",
+            "three"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A0-3",
+      "title": "我的日常表达",
+      "goal": "理解并使用礼貌用语和简单需求",
+      "units": [
+        {
+          "id": "phrases-1",
+          "world": "yummy_town",
+          "title": "礼貌表达",
+          "lessons": [
+            "hello",
+            "please",
+            "thank you"
+          ]
+        },
+        {
+          "id": "food-2",
+          "world": "yummy_town",
+          "title": "我喜欢",
+          "lessons": [
+            "I like milk",
+            "I like apples"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A0-4",
+      "title": "海洋与故事",
+      "goal": "在短故事中理解熟悉词汇和动作",
+      "units": [
+        {
+          "id": "ocean-1",
+          "world": "ocean_world",
+          "title": "海洋动物",
+          "lessons": [
+            "fish",
+            "dolphin",
+            "turtle"
+          ]
+        },
+        {
+          "id": "story-1",
+          "world": "story_castle",
+          "title": "听故事找线索",
+          "lessons": [
+            "Benny breakfast",
+            "Rabbit carrot",
+            "Birthday cake"
+          ]
+        }
+      ]
+    }
+  ]
+}

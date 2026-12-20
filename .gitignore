@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+config-azure-speech.ps1
+azure-speech.key
+credentials.json
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
