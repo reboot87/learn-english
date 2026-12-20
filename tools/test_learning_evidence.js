@@ -21,7 +21,7 @@ function extractProduct(name){
   const marker=`function ${name}(`;
   const start=product.indexOf(marker);
   assert(start>=0,`missing product helper ${name}`);
-  const brace=product.indexOf('{',start);
+  const signatureEnd=product.indexOf('){',start);assert(signatureEnd>=0,'missing function body for '+name);const brace=signatureEnd+1;
   let depth=0;
   for(let i=brace;i<product.length;i++){
     if(product[i]==='{')depth++;
