@@ -83,6 +83,7 @@ assert.strictEqual(productSandbox.productRecordWorldStoryReward(storyProgress,st
 assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story',storyHistory),true);
 const shelfHistory=[{id:'pack_one_story',kind:'imported-story',at:750}];
 assert.strictEqual(productSandbox.productWorldStoryCompleted({},'pack_one_story',shelfHistory),true,'story shelf completion must be visible to the world route');
+assert.strictEqual(productSandbox.productWorldStoryCompleted({},'new_story_id',[{id:'old_story_id',kind:'imported-story'}],0,'old_story_id'),true,'legacy story rewards must remain idempotent after record ID migration');
 assert.strictEqual(productSandbox.productRecordWorldStoryReward({},shelfHistory,'pack_one_story',950),false,'the world route must not re-award a story already completed in the shelf');
 storyHistory.length=0;
 assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack_one_story'),true,'reward protection must survive bounded recent-history trimming');

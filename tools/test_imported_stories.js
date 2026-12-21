@@ -16,13 +16,14 @@ function extract(name){
   }
   throw new Error(`unterminated ${name}`);
 }
-const sandbox={};
+const stored={};
+const sandbox={LE_STORY_PROGRESS_KEY:'story-progress-test',localStorage:{getItem:key=>stored[key]??null,setItem:(key,value)=>{stored[key]=value}}};
 vm.createContext(sandbox);
 vm.runInContext(
   extract('leStoryProgress')+'\n'+
   extract('leNormalizeStoryProgress')+'\n'+
-  extract('leCollectStoryShelf')+'\n'+extract('leBuildBuiltinStories')+'\n'+
-  'globalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;globalThis.leCollectStoryShelf=leCollectStoryShelf;globalThis.leBuildBuiltinStories=leBuildBuiltinStories;',
+  extract('leStoryRecordId')+'\n'+extract('leLoadStoryProgress')+'\n'+extract('leCollectStoryShelf')+'\n'+extract('leBuildBuiltinStories')+'\n'+
+  'globalThis.leStoryProgress=leStoryProgress;globalThis.leNormalizeStoryProgress=leNormalizeStoryProgress;globalThis.leStoryRecordId=leStoryRecordId;globalThis.leLoadStoryProgress=leLoadStoryProgress;globalThis.leCollectStoryShelf=leCollectStoryShelf;globalThis.leBuildBuiltinStories=leBuildBuiltinStories;',
   sandbox
 );
 let normalized=sandbox.leNormalizeStoryProgress({page:99,completed:false},3);
@@ -46,7 +47,13 @@ const shelf=sandbox.leCollectStoryShelf(
 );
 assert.strictEqual(shelf.length,2);
 assert.strictEqual(shelf[0]._recordId,'builtin-rabbit');
-assert.strictEqual(shelf[1]._recordId,'pack-one_ocean');
+assert.strictEqual(shelf[1]._recordId,'["pack-one","ocean"]');
+assert.strictEqual(shelf[1]._legacyRecordId,'pack-one_ocean');
+assert.notStrictEqual(sandbox.leStoryRecordId('abc_def','gh'),sandbox.leStoryRecordId('abc','def_gh'),'pack/story ID pairs must not collide when either ID contains underscores');
+stored['story-progress-test']=JSON.stringify({'pack-one_ocean':{page:1,completed:false}});
+const migrated=sandbox.leLoadStoryProgress(shelf[1]._recordId,3,shelf[1]._legacyRecordId);
+assert.strictEqual(migrated.page,1,'legacy story reading progress must migrate to the collision-safe ID');
+assert(JSON.parse(stored['story-progress-test'])[shelf[1]._recordId],'migrated story progress must be persisted under the new ID');
 const state={page:0,completed:false};
 assert.strictEqual(sandbox.leStoryProgress(state,3,'prev'),true);
 assert.strictEqual(state.page,0,'previous page must clamp at first page');
