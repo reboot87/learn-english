@@ -164,6 +164,7 @@ assert(!stopHandler.includes('setBusy(false)'), 'recording controls must remain 
 assert(html.includes("window.addEventListener('le:pronunciation-scored'"), 'daily session must advance only after a real pronunciation score event');
 assert(html.includes('id="dailyPronunciationMount"')&&html.includes('id="pronunciationPanelHome"'), 'daily speaking must mount and restore the existing pronunciation panel');
 assert(html.includes('id="dailySpeakingNext" hidden'), 'next speaking word must stay locked until the current word is scored');
+assert(html.includes("if($('dailyStorySpeak'))$('dailyStorySpeak').onclick=()=>dailySay('I like '+words[0].id"), 'the daily story listen button must play the complete three-word story');
 assert(html.includes('id="dailySpeakingManual" hidden'), 'manual speaking fallback must remain hidden until the scoring service fails');
 assert(html.includes("window.addEventListener('le:pronunciation-assessment-error'"), 'daily speaking must expose a transparent manual fallback when scoring is unavailable');
 assert(pronunciation.includes("new CustomEvent('le:pronunciation-assessment-error'"), 'microphone and assessment errors must be surfaced to the daily flow');
