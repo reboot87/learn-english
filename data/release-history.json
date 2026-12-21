@@ -50,7 +50,8 @@
         "修复iPad Safari通过前进/后退缓存恢复每日学习页面时可能没有visibilitychange事件、计时保持暂停的问题；新增pageshow恢复处理。",
         "修复每日学习第四步只有说明文字、spoken状态从未更新导致无法进入故事步骤的问题；现在复用真实发音录音/评分组件，三词依次完成后开放继续。",
         "修复每日跟读中途离开页面时录音仍可能继续、并以切换后的目标词进行评分的问题；现在取消录音并使未完成的麦克风请求失效。",
-        "为GitHub Pages等没有后端评分API的部署环境增加透明的手动跟读确认；该模式只记录练习完成，不生成虚假发音分数。"
+        "为GitHub Pages等没有后端评分API的部署环境增加透明的手动跟读确认；该模式只记录练习完成，不生成虚假发音分数。",
+        "修复MediaRecorder初始化或启动失败时麦克风流可能未释放的问题；失败分支现在停止全部音轨并清理录音对象。"
       ],
       "knownLimitations": [
         "真实浏览器逐页点击、Windows用户环境和iPad Safari触控/音频验收仍需实际设备完成。",
@@ -93,7 +94,8 @@
         "tools/test_daily_learning.js增加pagehide暂停与pageshow恢复事件回归断言。",
         "tools/test_daily_learning.js新增三词顺序评分、重复提交拦截、完成条件和真实发音组件接入断言。",
         "tools/test_daily_learning.js验证离开每日跟读时调用取消接口，并丢弃尚未完成的录音结果。",
-        "tools/test_daily_learning.js覆盖评分API失败后的手动跟读回退，并验证不会伪造评分。"
+        "tools/test_daily_learning.js覆盖评分API失败后的手动跟读回退，并验证不会伪造评分。",
+        "tools/test_daily_learning.js增加录音初始化失败释放MediaStream轨道的断言。"
       ]
     },
     {
