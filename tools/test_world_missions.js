@@ -93,7 +93,7 @@ const activeWorldMission=product.slice(product.indexOf('function worldMission'),
 assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
 assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
 assert(activeWorldMission.includes('v2Save();window.LERefreshParentReport?.()'), 'correct world answers must refresh parent report after updating quiz totals');
-assert(product.includes('leLoadStoryProgress(recordId,st.pages.length)'), 'world story reader must resume the saved page');
+assert(product.includes('leLoadStoryProgress(recordId,st.pages.length,legacyRecordId)'), 'world story reader must resume the saved page and migrate legacy IDs');
 assert(product.includes('leSaveStoryProgress(recordId,state)'), 'world story reader must save page navigation and completion');
 const worldFinalization=activeWorldMission.slice(activeWorldMission.indexOf('if(round===3)'));
 assert(worldFinalization.includes('v2Save();window.LERefreshParentReport?.()'), 'one-time world rewards must refresh the parent report snapshot');
