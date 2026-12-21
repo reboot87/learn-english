@@ -158,6 +158,7 @@ assert(product.includes("window.LEPronunciation?.setTarget"), 'daily speaking mu
 assert(pronunciation.includes('record:startRecording')&&pronunciation.includes('stop:stopAndAssess')&&pronunciation.includes('cancel:cancelRecording'), 'pronunciation coach must expose record, stop, and cancel controls to daily session');
 assert(pronunciation.includes('state.requestId++')&&pronunciation.includes('state.recorder.onstop=null'), 'leaving the daily step must cancel pending microphone capture without scoring against a different word');
 assert(pronunciation.includes('state.pending=false')&&pronunciation.includes('if(wasActive)status'), 'switching between scored daily words must not overwrite the result with a false cancellation message');
+assert(pronunciation.includes('if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null}state.recorder=null'), 'microphone setup failures must release media tracks');
 assert(html.includes("window.addEventListener('le:pronunciation-scored'"), 'daily session must advance only after a real pronunciation score event');
 assert(html.includes('id="dailyPronunciationMount"')&&html.includes('id="pronunciationPanelHome"'), 'daily speaking must mount and restore the existing pronunciation panel');
 assert(html.includes('id="dailySpeakingNext" hidden'), 'next speaking word must stay locked until the current word is scored');
