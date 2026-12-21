@@ -67,6 +67,7 @@ assert.strictEqual(sandbox.leStoryProgress(state,3,'next'),true);
 assert.strictEqual(state.page,2,'next page must clamp at last page');
 assert.strictEqual(sandbox.leStoryProgress(state,3,'complete'),true);
 assert.strictEqual(state.completed,true);
+assert(html.includes("(x.kind==='imported-story'||x.kind==='world-story')"), 'story shelf must recognize rewards already claimed through the world reader');
 assert.strictEqual(sandbox.leStoryProgress(state,3,'complete'),false,
   'completion must be idempotent');
 assert.strictEqual(sandbox.leStoryProgress(state,3,'prev'),true,
