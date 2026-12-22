@@ -44,7 +44,8 @@
           "睡觉",
           "😴"
         ]
-      ]
+      ],
+      "world": "animal"
     },
     {
       "id": "body-parts",
@@ -83,7 +84,8 @@
           "手",
           "👐"
         ]
-      ]
+      ],
+      "world": "animal"
     },
     {
       "id": "my-toys",
@@ -122,7 +124,8 @@
           "泰迪熊",
           "🧸"
         ]
-      ]
+      ],
+      "world": "story"
     },
     {
       "id": "feelings",
@@ -161,7 +164,8 @@
           "困的",
           "😴"
         ]
-      ]
+      ],
+      "world": "story"
     }
   ],
   "stories": [
