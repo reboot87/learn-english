@@ -25,9 +25,10 @@ const mergedRegistry=sandbox.leMergeLegacyRegistry([currentPack],[{id:'old-pack'
 assert.strictEqual(mergedRegistry[0].id,'old-pack','legacy packs must be placed before current packs');
 assert.strictEqual(mergedRegistry[1].id,'new-pack','existing current pack must be preserved');
 assert.strictEqual(mergedRegistry.length,2,'same pack IDs must not be migrated twice');
-const legacy=sandbox.leLegacyPackToRegistry({id:'legacy-pack',name:'Legacy Pack',courses:[{id:'pack_legacy-pack_animals',sourceId:'animals',title:'Animals',words:[['cat','猫','🐱'],['dog','狗','🐶'],['bird','鸟','🐦']]}],stories:[{id:'pack_legacy-pack_story',sourceId:'story',title:'Story',pages:[{en:'Hi',cn:'你好'},{en:'Bye',cn:'再见'}]}]});
+const legacy=sandbox.leLegacyPackToRegistry({id:'legacy-pack',name:'Legacy Pack',courses:[{id:'pack_legacy-pack_animals',sourceId:'animals',title:'Animals',world:'animal',words:[['cat','猫','🐱'],['dog','狗','🐶'],['bird','鸟','🐦']]}],stories:[{id:'pack_legacy-pack_story',sourceId:'story',title:'Story',pages:[{en:'Hi',cn:'你好'},{en:'Bye',cn:'再见'}]}]});
 assert.strictEqual(legacy.version,1);
 assert.strictEqual(legacy.courses[0].id,'animals');
+assert.strictEqual(legacy.courses[0].world,'animal','legacy migration must preserve world association');
 assert.strictEqual(legacy.stories[0].id,'story');
 const summary=sandbox.lePackSummary([legacy]);
 assert.strictEqual(summary.packs,1);assert.strictEqual(summary.courses,1);assert.strictEqual(summary.stories,1);
@@ -80,10 +81,13 @@ const builtins=[{id:'animals',title:'Animals',words:[]},{id:'pack_legacy_animals
 const original=[{id:'old-pack',courses:[{id:'old',title:'Old Course',words:[['cat','猫','🐱']]}]}];
 const first=sandbox.leBuildCourseCatalog(builtins,original);
 assert(first.some(c=>c.id==='ext_old'&&c.title==='Old Course'));
-const replaced=[{id:'new-pack',courses:[{id:'old',title:'Updated Course',words:[['dog','狗','🐶']]},{id:'new',title:'New Course',words:[]}]}];
+const replaced=[{id:'new-pack',courses:[{id:'old',title:'Updated Course',world:'story',words:[['dog','狗','🐶']]},{id:'new',title:'New Course',words:[]}]}];
 const second=sandbox.leBuildCourseCatalog(first,replaced);
 assert.strictEqual(second.filter(c=>c.id==='ext_old').length,1,'replacement must not duplicate the same course');
 assert.strictEqual(second.find(c=>c.id==='ext_old').title,'Updated Course','replacement must refresh course content');
+assert.strictEqual(second.find(c=>c.id==='ext_old').world,'story','catalog must preserve course-to-world association');
+assert(html.includes('data-world-course'), 'world directories must render related content-pack courses');
+assert(html.includes("window.LEScreen('library');v2OpenCourse(courseId)"), 'world course cards must open the matching course');
 assert(!second.some(c=>c.id==='ext_old'&&c.title==='Stale'),'stale course must disappear');
 assert(second.some(c=>c.id==='ext_new'),'new pack courses must be added');
 assert(second.some(c=>c.id==='animals'),'built-in courses must remain');
