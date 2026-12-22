@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
     'index.html', 'Start.bat', 'README.md', 'tools/serve.ps1', 'tools/server.py', 'tools/test_server_https.py', 'tools/setup-ipad-https.ps1', 'assets/js/product-completion.js', 'assets/js/pronunciation-coach.js', 'docs/PRONUNCIATION_SETUP.md',
-    'tools/build_benny_rig.py', 'tools/test_runtime.js', 'tools/test_content_pack_validation.js', 'tools/test_daily_learning.js', 'tools/test_world_missions.js', 'tools/test_review_scheduler.js', 'tools/test_learning_evidence.js', 'tools/test_content_pack_refresh.js', 'tools/test_imported_stories.js', 'docs/BENNY_3D_RIG_STATUS.md',
+    'tools/build_benny_rig.py', 'tools/test_runtime.js', 'tools/test_content_pack_validation.js', 'tools/test_daily_learning.js', 'tools/test_world_missions.js', 'tools/test_world_routes.js', 'tools/test_review_scheduler.js', 'tools/test_learning_evidence.js', 'tools/test_content_pack_refresh.js', 'tools/test_imported_stories.js', 'docs/BENNY_3D_RIG_STATUS.md',
     'assets/models/benny_rigged.glb', 'assets/models/rabbit.glb',
     'assets/models/duck.glb', 'assets/models/bird.glb',
     'assets/characters/benny/benny_front.png',

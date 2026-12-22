@@ -89,7 +89,7 @@ function productWorldStoryCompleted(progress,recordId,history=[],total=0,legacyR
 function productRecordWorldStoryReward(progress,history,recordId,completedAt=Date.now(),legacyRecordId=''){if(!progress||typeof progress!=='object'||!recordId||productWorldStoryCompleted(progress,recordId,history,0,legacyRecordId))return false;progress['story-reader:'+recordId]={completed:true,completedAt:Math.max(0,Number(completedAt)||Date.now())};if(Array.isArray(history)){history.unshift({id:recordId,at:Date.now(),kind:'world-story'});history.splice(200)}return true}
 function productWorldCompletionCount(progress,world,missions,history=[]){return(Array.isArray(missions)?missions:[]).filter(m=>world==='story'&&m?.[5]?productWorldStoryCompleted(progress,m[5],history,m[6],m[7]):productWorldMissionCompleted(progress,world,m)).length}
 const worldContent={
- story:{name:'故事城堡',intro:'读故事、听句子、理解角色和情节。',missions:[['Benny 早餐时间','I like milk.','我喜欢牛奶。','🥛','milk'],['兔子的午餐','The rabbit eats a carrot.','兔子吃胡萝卜。','🐰','rabbit'],['生日惊喜','Happy birthday!','生日快乐！','🎂','happy']]},
+ story:{name:'故事城堡',intro:'读故事、听句子、理解角色和情节。',missions:[['Benny 早餐时间','I like milk.','我喜欢牛奶。','🥛','milk'],['兔子的午餐','The rabbit eats a carrot.','兔子吃胡萝卜。','🐰','rabbit'],['生日惊喜','Happy birthday!','生日快乐！','🎂','cake']]},
  yummy:{name:'美味小镇',intro:'在市场、厨房和冰淇淋店练习食物表达。',missions:[['水果市场','I want an apple, please.','我想要一个苹果。','🍎','apple'],['早餐厨房','I like bread and milk.','我喜欢面包和牛奶。','🍞','bread'],['冰淇淋店','Two scoops, please!','请给我两球冰淇淋！','🍦','ice cream']]},
  ocean:{name:'海洋乐园',intro:'认识海洋动物，练习颜色、动作和简单描述。',missions:[['珊瑚礁','I see a fish.','我看见一条鱼。','🐠','fish'],['海豚湾','The dolphin can swim.','海豚会游泳。','🐬','dolphin'],['海龟岛','A turtle is slow.','海龟很慢。','🐢','turtle']]},
  forest:{name:'动物森林',intro:'认识动物朋友、声音、身体特征和栖息地。',missions:[['兔子草地','The rabbit can hop.','兔子会跳。','🐰','rabbit'],['鸭子池塘','The duck can swim.','鸭子会游泳。','🦆','duck'],['小鸟树屋','The bird can fly.','小鸟会飞。','🐦','bird']]}
@@ -122,8 +122,9 @@ function worldMission(key,m,stage){
  render();
 }
 // Preserve world routes, but upgrade all four destinations with complete missions.
-buildWorld('story','story');buildWorld('yummyWorld','yummy');buildWorld('oceanWorld','ocean');
-if(!$('forestWorld')){const s=document.createElement('section');s.className='screen';s.id='forestWorld';document.querySelector('main')?.appendChild(s)}buildWorld('forestWorld','forest');
+function ensureWorldScreen(id){const existing=$(id);if(existing)return existing;const main=document.querySelector('main');if(!main)return null;const section=document.createElement('section');section.className='screen';section.id=id;main.appendChild(section);return section}
+['story','yummyWorld','oceanWorld','forestWorld'].forEach(ensureWorldScreen);
+buildWorld('story','story');buildWorld('yummyWorld','yummy');buildWorld('oceanWorld','ocean');buildWorld('forestWorld','forest');
 document.querySelectorAll('.world-card').forEach(b=>{const t=b.textContent||'';if(t.includes('动物森林'))b.dataset.go='forestWorld';if(t.includes('美味小镇'))b.dataset.go='yummyWorld';if(t.includes('海洋乐园'))b.dataset.go='oceanWorld';if(t.includes('故事城堡'))b.dataset.go='story'});
 
 // Stage 3: validate and surface pack/curriculum limits before content reaches the child UI.
