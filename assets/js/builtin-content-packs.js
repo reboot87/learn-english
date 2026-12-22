@@ -47,7 +47,8 @@ window.LE_BUILTIN_CONTENT_PACKS = [
             "睡觉",
             "😴"
           ]
-        ]
+        ],
+        "world": "animal"
       },
       {
         "id": "body-parts",
@@ -86,7 +87,8 @@ window.LE_BUILTIN_CONTENT_PACKS = [
             "手",
             "👐"
           ]
-        ]
+        ],
+        "world": "animal"
       },
       {
         "id": "my-toys",
@@ -125,7 +127,8 @@ window.LE_BUILTIN_CONTENT_PACKS = [
             "泰迪熊",
             "🧸"
           ]
-        ]
+        ],
+        "world": "story"
       },
       {
         "id": "feelings",
@@ -164,7 +167,8 @@ window.LE_BUILTIN_CONTENT_PACKS = [
             "困的",
             "😴"
           ]
-        ]
+        ],
+        "world": "story"
       }
     ],
     "stories": [
