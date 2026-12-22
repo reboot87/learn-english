@@ -68,7 +68,8 @@
         "修复内置故事数组仅存在于主脚本闭包、后续内容包脚本直接引用导致 STORY is not defined 并中断主初始化的问题；统一通过 window.STORY 共享并更新导入、替换和故事书架入口。",
         "修复主脚本初始化中断后 product-completion.js 访问尚未创建的 LE_REGISTRY 而再次报错的问题；清理故事城堡重复构建调用，确保初始化链路完整。",
         "修复旧版学习数据位于主脚本闭包、V2初始化却直接访问data并调用闭包私有save/updateUI/recordDay导致主脚本中断的问题；统一导出旧版数据与持久化回调，V2层通过明确桥接访问，避免后续v2All初始化被连带中断。",
-        "修复V2层位于旧版IIFE之外却直接使用私有DOM查询函数$，导致主脚本在课程库初始化前中断的问题；为V2层提供独立DOM查询函数，并验证v2All先于product-completion.js执行，以及四大世界目录均在主脚本完成后构建。"
+        "修复V2层位于旧版IIFE之外却直接使用私有DOM查询函数$，导致主脚本在课程库初始化前中断的问题；为V2层提供独立DOM查询函数，并验证v2All先于product-completion.js执行，以及四大世界目录均在主脚本完成后构建。",
+        "修复V2层跨IIFE直接引用私有 renderParent 导致主脚本在第312行中断的问题；通过显式 getter/setter 桥接旧版家长报告函数，使 LE_REGISTRY 在主脚本完成初始化后可供后续课程脚本使用。"
       ],
       "knownLimitations": [
         "真实浏览器逐页点击、Windows用户环境和iPad Safari触控/音频验收仍需实际设备完成。",
