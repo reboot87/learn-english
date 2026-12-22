@@ -115,6 +115,7 @@ if node:
     subprocess.run([node, str(ROOT / 'tools' / 'test_content_pack_validation.js')], check=True, cwd=ROOT)
     subprocess.run([node, str(ROOT / 'tools' / 'test_daily_learning.js')], check=True, cwd=ROOT)
     subprocess.run([node, str(ROOT / 'tools' / 'test_world_missions.js')], check=True, cwd=ROOT)
+    subprocess.run([node, str(ROOT / 'tools' / 'test_world_routes.js')], check=True, cwd=ROOT)
     subprocess.run([node, str(ROOT / 'tools' / 'test_review_scheduler.js')], check=True, cwd=ROOT)
     subprocess.run([node, str(ROOT / 'tools' / 'test_learning_evidence.js')], check=True, cwd=ROOT)
     subprocess.run([node, str(ROOT / 'tools' / 'test_content_pack_refresh.js')], check=True, cwd=ROOT)
