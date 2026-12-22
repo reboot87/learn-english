@@ -146,6 +146,9 @@ if len(a0_pack.get('courses', [])) != 4 or sum(len(c.get('words', [])) for c in 
     fail('bundled A0 pack must contain four courses and 24 words')
 if len(a0_pack.get('stories', [])) != 4 or sum(len(s.get('pages', [])) for s in a0_pack['stories']) != 16:
     fail('bundled A0 pack must contain four stories and 16 pages')
+builtin_js = (ROOT / 'assets/js/builtin-content-packs.js').read_text(encoding='utf-8')
+if json.dumps([a0_pack], ensure_ascii=False, indent=2) not in builtin_js:
+    fail('runtime bundled A0 content must match the source JSON content pack')
 if '<script src="assets/js/builtin-content-packs.js"></script>' not in html:
     fail('bundled content registry script must load before the app')
 if "const raw=JSON.parse(await f.text());leImportPack(raw)" not in html:
