@@ -139,6 +139,19 @@ if not pack.get('courses') or not pack.get('stories'):
 if any(len(w) != 3 for c in pack['courses'] for w in c.get('words', [])):
     fail('sample content pack word tuple must be [English, Chinese, emoji]')
 print('PASS: V2.2 curriculum contains 6 themes and 60 starter words')
+a0_pack = json.loads((ROOT / 'data/content-packs/a0-everyday-worlds-01.json').read_text(encoding='utf-8'))
+if a0_pack.get('schema') != 'little-english-content-pack' or a0_pack.get('version') != 1:
+    fail('bundled A0 pack schema/version invalid')
+if len(a0_pack.get('courses', [])) != 4 or sum(len(c.get('words', [])) for c in a0_pack['courses']) != 24:
+    fail('bundled A0 pack must contain four courses and 24 words')
+if len(a0_pack.get('stories', [])) != 4 or sum(len(s.get('pages', [])) for s in a0_pack['stories']) != 16:
+    fail('bundled A0 pack must contain four stories and 16 pages')
+if '<script src="assets/js/builtin-content-packs.js"></script>' not in html:
+    fail('bundled content registry script must load before the app')
+if "const raw=JSON.parse(await f.text());leImportPack(raw)" not in html:
+    fail('manual content import must use the active registry importer')
+if 'function leInstallBuiltinPacks()' not in html or 'leInstallBuiltinPacks();' not in html:
+    fail('bundled content must be installed at startup')
 pack2 = json.loads((ROOT / 'data/content-packs/starter-worlds.lepack.json').read_text(encoding='utf-8'))
 if pack2.get('schema') != 'little-english-content-pack' or pack2.get('version') != 2:
     fail('v2 content package schema invalid')
