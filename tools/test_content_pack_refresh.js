@@ -34,6 +34,25 @@ assert.strictEqual(summary.packs,1);assert.strictEqual(summary.courses,1);assert
 const eligible=sandbox.leDailyEligibleCourses([{id:'short',words:[1,2]},{id:'ready',words:[1,2,3]}]);
 assert.strictEqual(eligible.length,1,'legacy short courses must not appear in the daily selector');
 assert.strictEqual(eligible[0].id,'ready');
+
+const builtinPack={schema:'little-english-content-pack',version:1,pack:{id:'bundled-pack',name:'Bundled'},courses:[{id:'daily',title:'Daily',words:[['run','跑','🏃'],['jump','跳','🤸'],['walk','走','🚶']]}],stories:[{id:'story',title:'Story',pages:[{en:'Hi',cn:'你好'},{en:'Bye',cn:'再见'}]}]};
+const builtinRegistry=[];
+let builtinSaves=0;
+const builtinSandbox={window:{LE_BUILTIN_CONTENT_PACKS:[builtinPack]},LE_REGISTRY:builtinRegistry,
+  leValidatePack:p=>{assert.strictEqual(p.schema,'little-english-content-pack');return p},
+  leSaveRegistry:()=>{builtinSaves++},console,Date};
+vm.createContext(builtinSandbox);
+vm.runInContext(extract('leInstallBuiltinPacks')+'\nglobalThis.leInstallBuiltinPacks=leInstallBuiltinPacks;',builtinSandbox);
+assert.strictEqual(builtinSandbox.leInstallBuiltinPacks(),true,'first launch must install bundled packs');
+assert.strictEqual(builtinRegistry.length,1);
+assert.strictEqual(builtinRegistry[0].builtIn,true);
+assert.strictEqual(builtinSaves,1);
+assert.strictEqual(builtinSandbox.leInstallBuiltinPacks(),false,'bundled packs must not be duplicated on later launches');
+assert.strictEqual(builtinRegistry.length,1);
+assert(html.includes('leImportPack(raw)'), 'manual import must call the active content registry importer');
+assert(!html.includes('const raw=JSON.parse(await f.text());packImport(raw)'), 'manual import must not call the legacy importer');
+assert(html.includes('if(!pack.builtIn)row.append(remove)'), 'bundled content packs must not be removable from the parent UI');
+
 const packs=[{id:'one'},{id:'two'}];
 assert.strictEqual(sandbox.leRemoveContentPack(packs,'one'),true);
 assert.deepStrictEqual(packs.map(p=>p.id),['two']);
