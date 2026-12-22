@@ -58,7 +58,7 @@ const staleRegistry=[{id:'bundled-pack',name:'Old import',version:1,courses:stal
 const upgradeSandbox={window:{LE_BUILTIN_CONTENT_PACKS:[builtinPack]},LE_REGISTRY:staleRegistry,
   leValidatePack:p=>p,leSaveRegistry:()=>{},console,Date};
 vm.createContext(upgradeSandbox);
-vm.runInContext(extract('leInstallBuiltinPacks')+'\\nglobalThis.leInstallBuiltinPacks=leInstallBuiltinPacks;',upgradeSandbox);
+vm.runInContext(extract('leInstallBuiltinPacks')+'\nglobalThis.leInstallBuiltinPacks=leInstallBuiltinPacks;',upgradeSandbox);
 assert.strictEqual(upgradeSandbox.leInstallBuiltinPacks(),true,'existing same-ID user pack must be upgraded to bundled source');
 assert.strictEqual(staleRegistry.length,1,'upgrade must not duplicate the pack');
 assert.strictEqual(staleRegistry[0].builtIn,true,'upgraded bundled pack must be protected from removal');
