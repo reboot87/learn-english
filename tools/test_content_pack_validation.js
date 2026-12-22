@@ -31,10 +31,16 @@ vm.runInContext(extractFunction('packEscape') + '\n' + extractFunction('packVali
   '\nglobalThis.packValidate=packValidate;', legacySandbox);
 const v1 = JSON.parse(fs.readFileSync('data/content-packs/first-phrases.json', 'utf8'));
 const v2 = JSON.parse(fs.readFileSync('data/content-packs/starter-worlds.lepack.json', 'utf8'));
+const bundled = JSON.parse(fs.readFileSync('data/content-packs/a0-everyday-worlds-01.json', 'utf8'));
 sandbox.validatePack(v1);
 legacySandbox.packValidate(v1);
 assert.throws(() => legacySandbox.packValidate({...v1,courses:[{...v1.courses[0],words:v1.courses[0].words.slice(0,2)}]}), undefined, 'legacy v1 importer must reject courses with fewer than three words');
 sandbox.validatePack(v2);
+sandbox.validatePack(bundled);
+assert.strictEqual(bundled.courses.length,4);
+assert.strictEqual(bundled.courses.reduce((n,c)=>n+c.words.length,0),24);
+assert.strictEqual(bundled.stories.length,4);
+assert.strictEqual(bundled.stories.reduce((n,s)=>n+s.pages.length,0),16);
 assert(html.includes('authorWords.length<3'), 'course authoring must require three words for the daily flow');
 console.log('PASS: valid v1 and v2 content packs');
 const shortV1 = JSON.parse(JSON.stringify(v1));
