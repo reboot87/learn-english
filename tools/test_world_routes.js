@@ -27,6 +27,7 @@ assert(html.includes('window.LELegacyGetRenderParent=()=>renderParent;'), 'legac
 assert(html.includes("window.LELegacySetRenderParent=fn=>{if(typeof fn==='function')renderParent=fn};"), 'V2 must update the original private renderParent through an explicit setter');
 assert(html.includes('const v2OriginalRenderParent=window.LELegacyGetRenderParent();window.LELegacySetRenderParent(function(){'), 'V2 must not reference the IIFE-private renderParent directly');
 assert(!html.includes('const v2OriginalRenderParent=renderParent;'), 'no private renderParent reference may remain outside the IIFE');
+assert(html.includes("+'%'});const v2OriginalScreen=window.LEScreen;"), 'legacy renderParent setter wrapper must close before router wrapping');
 assert(html.indexOf('let LE_REGISTRY=[]')<html.indexOf('<script src="assets/js/product-completion.js"></script>'), 'LE_REGISTRY must initialize before product-completion.js executes');
 
 assert(html.includes('window.LELegacySave=save')&&html.includes('window.LELegacyUpdateUI=updateUI')&&html.includes('window.LELegacyRecordDay=recordDay'), 'legacy progress callbacks must be exported for V2');
