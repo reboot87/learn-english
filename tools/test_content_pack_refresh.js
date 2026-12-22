@@ -50,6 +50,21 @@ assert.strictEqual(builtinRegistry[0].builtIn,true);
 assert.strictEqual(builtinSaves,1);
 assert.strictEqual(builtinSandbox.leInstallBuiltinPacks(),false,'bundled packs must not be duplicated on later launches');
 assert.strictEqual(builtinRegistry.length,1);
+
+// Upgrade regression: an older release may already contain this exact pack ID
+// as a user-imported record without the builtIn flag or current world metadata.
+const stalePack={...builtinPack,courses:[{...builtinPack.courses[0],title:'Old title'}]};
+const staleRegistry=[{id:'bundled-pack',name:'Old import',version:1,courses:stalePack.courses,stories:stalePack.stories,assets:{},builtIn:false,installedAt:123}];
+const upgradeSandbox={window:{LE_BUILTIN_CONTENT_PACKS:[builtinPack]},LE_REGISTRY:staleRegistry,
+  leValidatePack:p=>p,leSaveRegistry:()=>{},console,Date};
+vm.createContext(upgradeSandbox);
+vm.runInContext(extract('leInstallBuiltinPacks')+'\\nglobalThis.leInstallBuiltinPacks=leInstallBuiltinPacks;',upgradeSandbox);
+assert.strictEqual(upgradeSandbox.leInstallBuiltinPacks(),true,'existing same-ID user pack must be upgraded to bundled source');
+assert.strictEqual(staleRegistry.length,1,'upgrade must not duplicate the pack');
+assert.strictEqual(staleRegistry[0].builtIn,true,'upgraded bundled pack must be protected from removal');
+assert.strictEqual(staleRegistry[0].courses[0].title,'Daily','upgrade must replace stale course content');
+assert.strictEqual(staleRegistry[0].installedAt,123,'upgrade must preserve original installation time');
+assert(c.includes("Array.isArray(stored)?stored.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[]"),'local registry must recover from malformed/non-array saved values');
 assert(html.includes('leImportPack(raw)'), 'manual import must call the active content registry importer');
 assert(html.includes("$('exportPackBtn').onclick=leExportPack"), 'manual export must read from the active content registry');
 assert(!html.includes("$('exportPackBtn').onclick=packExport"), 'manual export must not read the legacy pack registry');
