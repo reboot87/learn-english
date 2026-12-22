@@ -142,6 +142,8 @@ print('PASS: V2.2 curriculum contains 6 themes and 60 starter words')
 a0_pack = json.loads((ROOT / 'data/content-packs/a0-everyday-worlds-01.json').read_text(encoding='utf-8'))
 if a0_pack.get('schema') != 'little-english-content-pack' or a0_pack.get('version') != 1:
     fail('bundled A0 pack schema/version invalid')
+if {c.get('id'): c.get('world') for c in a0_pack.get('courses', [])} != {'daily-actions': 'animal', 'body-parts': 'animal', 'my-toys': 'story', 'feelings': 'story'}:
+    fail('bundled A0 courses must be mapped to their learning worlds')
 if len(a0_pack.get('courses', [])) != 4 or sum(len(c.get('words', [])) for c in a0_pack['courses']) != 24:
     fail('bundled A0 pack must contain four courses and 24 words')
 if len(a0_pack.get('stories', [])) != 4 or sum(len(s.get('pages', [])) for s in a0_pack['stories']) != 16:
