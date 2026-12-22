@@ -23,6 +23,11 @@ assert(html.indexOf('const $=id=>document.getElementById(id);')<html.indexOf("co
 assert(html.indexOf('const v2All=()=>')<html.indexOf('<script src="assets/js/product-completion.js"></script>'), 'v2All must initialize before product-completion calls v2RenderLibrary');
 assert(html.includes("for(const [id,key] of [['animalWorld','animal'],['story','story'],['yummyWorld','yummy'],['oceanWorld','ocean']])"), 'all four world screens must be built after V2 initialization');
 assert(html.includes('const WORLD_MISSIONS={'), 'world mission catalogs must be initialized before their screens are built');
+assert(html.includes('window.LELegacyGetRenderParent=()=>renderParent;'), 'legacy renderParent getter must be exported before the IIFE closes');
+assert(html.includes("window.LELegacySetRenderParent=fn=>{if(typeof fn==='function')renderParent=fn};"), 'V2 must update the original private renderParent through an explicit setter');
+assert(html.includes('const v2OriginalRenderParent=window.LELegacyGetRenderParent();window.LELegacySetRenderParent(function(){'), 'V2 must not reference the IIFE-private renderParent directly');
+assert(!html.includes('const v2OriginalRenderParent=renderParent;'), 'no private renderParent reference may remain outside the IIFE');
+assert(html.indexOf('let LE_REGISTRY=[]')<html.indexOf('<script src="assets/js/product-completion.js"></script>'), 'LE_REGISTRY must initialize before product-completion.js executes');
 
 assert(html.includes('window.LELegacySave=save')&&html.includes('window.LELegacyUpdateUI=updateUI')&&html.includes('window.LELegacyRecordDay=recordDay'), 'legacy progress callbacks must be exported for V2');
 assert(html.includes('leMergeProgressStats(v2,data);window.LELegacySave();window.LELegacyUpdateUI();'), 'V2 startup must use exported legacy persistence callbacks');
