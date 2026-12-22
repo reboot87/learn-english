@@ -64,7 +64,7 @@ assert.strictEqual(staleRegistry.length,1,'upgrade must not duplicate the pack')
 assert.strictEqual(staleRegistry[0].builtIn,true,'upgraded bundled pack must be protected from removal');
 assert.strictEqual(staleRegistry[0].courses[0].title,'Daily','upgrade must replace stale course content');
 assert.strictEqual(staleRegistry[0].installedAt,123,'upgrade must preserve original installation time');
-assert(c.includes("Array.isArray(stored)?stored.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[]"),'local registry must recover from malformed/non-array saved values');
+assert(html.includes("Array.isArray(stored)?stored.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[]"),'local registry must recover from malformed/non-array saved values');
 assert(html.includes('leImportPack(raw)'), 'manual import must call the active content registry importer');
 assert(html.includes("$('exportPackBtn').onclick=leExportPack"), 'manual export must read from the active content registry');
 assert(!html.includes("$('exportPackBtn').onclick=packExport"), 'manual export must not read the legacy pack registry');
