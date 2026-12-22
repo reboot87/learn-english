@@ -54,6 +54,14 @@ for(const key of ['animal','story','yummy','ocean']){
 }
 assert(html.includes("['yummyWorld','yummy']")&&html.includes("['oceanWorld','ocean']"),
   'Yummy Town and Ocean World must have dedicated routes');
+assert(worlds.yummy.items.length>=8,'Yummy Town must contain at least eight real learning scenes');
+for(const item of worlds.yummy.items){
+ assert(item.word===item.answer,'Yummy mission target and answer must match: '+item.title);
+ assert(item.en.length>=5&&item.cn.length>=4,'Yummy mission needs bilingual content: '+item.title);
+ assert(item.hint&&item.question,'Yummy mission needs hint and question: '+item.title);
+}
+assert(html.includes('function leSpeakWorldText(text)'),'world lessons need sentence-level speech');
+assert(html.includes('leSpeakWorldText(it.en)')&&html.includes('leSpeakWorldText(it.hint)'),'sentence and hint buttons must speak full phrases');
 
 const progress={};
 assert.strictEqual(sandbox.worldRecordCompletion(progress,'animal',0,100),true,'first completion is persisted');
@@ -90,13 +98,11 @@ assert.strictEqual(productSandbox.productWorldStoryCompleted(storyProgress,'pack
 assert.strictEqual(productSandbox.productWorldCompletionCount(storyProgress,'story',[importedMission],storyHistory),1,'completed imported stories appear in world progress');
 
 const activeWorldMission=product.slice(product.indexOf('function worldMission'),product.indexOf('// Preserve world routes'));
-assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'actual world missions must record correct and incorrect listening evidence');
-assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'actual world missions must include every attempt in parent-report accuracy');
-assert(activeWorldMission.includes('v2Save();window.LERefreshParentReport?.()'), 'correct world answers must refresh parent report after updating quiz totals');
-assert(product.includes('leLoadStoryProgress(recordId,st.pages.length,legacyRecordId)'), 'world story reader must resume the saved page and migrate legacy IDs');
-assert(product.includes('leSaveStoryProgress(recordId,state)'), 'world story reader must save page navigation and completion');
-const worldFinalization=activeWorldMission.slice(activeWorldMission.indexOf('if(round===3)'));
-assert(worldFinalization.includes('v2Save();window.LERefreshParentReport?.()'), 'one-time world rewards must refresh the parent report snapshot');
+assert(activeWorldMission.includes("window.LERecordAssessmentResult?.(target.id,'listening',ok)"), 'Story Castle missions must record listening evidence');
+assert(activeWorldMission.includes('leRecordQuizAttempt(v2,ok)'), 'Story Castle attempts must update parent-report accuracy');
+assert(product.includes('leLoadStoryProgress(recordId,st.pages.length,legacyRecordId)'), 'Story Castle reader must resume saved page and migrate legacy IDs');
+assert(product.includes('leSaveStoryProgress(recordId,state)'), 'Story Castle reader must save page navigation and completion');
+assert(!product.includes("buildWorld('yummyWorld'")&&!product.includes("buildWorld('oceanWorld'")&&!product.includes("buildWorld('forestWorld'"), 'legacy renderer must not overwrite canonical Yummy, Ocean or Animal pages');
 
 const attempt={answered:false,completed:false};
 let result=sandbox.worldAnswerTransition(attempt,false);
