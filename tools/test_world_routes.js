@@ -17,6 +17,11 @@ assert(product.includes("buildWorld('story','story')"),'Story Castle integration
 assert(!product.includes("buildWorld('yummyWorld'")&&!product.includes("buildWorld('oceanWorld'")&&!product.includes("buildWorld('forestWorld'"),'legacy script must not overwrite canonical content');
 assert(html.includes('leSpeakWorldText(it.en)')&&html.includes('leSpeakWorldText(it.hint)'),'sentence audio handlers missing');
 
+assert(html.includes('window.LELegacyData=data'), 'legacy progress data must be exported before the IIFE closes');
+assert(html.includes('const data=window.LELegacyData;'), 'V2 layer must bind the shared legacy progress object');
+assert(html.includes('window.LELegacySave=save')&&html.includes('window.LELegacyUpdateUI=updateUI')&&html.includes('window.LELegacyRecordDay=recordDay'), 'legacy progress callbacks must be exported for V2');
+assert(html.includes('leMergeProgressStats(v2,data);window.LELegacySave();window.LELegacyUpdateUI();'), 'V2 startup must use exported legacy persistence callbacks');
+assert(!html.includes('leMergeProgressStats(v2,data);save();updateUI();'), 'V2 startup must not call IIFE-private functions');
 assert(html.includes('window.STORY=STORY'), 'built-in stories must be exposed to later classic scripts');
 assert(html.includes('window.STORY.push(...PACK_STORIES()'), 'content-pack story import must use the shared story registry');
 assert(html.includes('window.STORY.length=4'), 'content-pack replacement must reset the shared story registry');
