@@ -123,8 +123,7 @@ function worldMission(key,m,stage){
 }
 // Preserve world routes, but upgrade all four destinations with complete missions.
 function ensureWorldScreen(id){const existing=$(id);if(existing)return existing;const main=document.querySelector('main')||document.querySelector('.app');if(!main)return null;const section=document.createElement('section');section.className='screen world-screen';section.id=id;main.appendChild(section);return section}
-['story'].forEach(ensureWorldScreen);
-buildWorld('story','story');
+['story'].forEach(ensureWorldScreen); // Story Castle is rendered once after buildWorld is defined.
 
 
 // Stage 3: validate and surface pack/curriculum limits before content reaches the child UI.

@@ -16,4 +16,12 @@ assert(html.includes('.world-screen{flex-direction:column'),'world layout missin
 assert(product.includes("buildWorld('story','story')"),'Story Castle integration must remain active');
 assert(!product.includes("buildWorld('yummyWorld'")&&!product.includes("buildWorld('oceanWorld'")&&!product.includes("buildWorld('forestWorld'"),'legacy script must not overwrite canonical content');
 assert(html.includes('leSpeakWorldText(it.en)')&&html.includes('leSpeakWorldText(it.hint)'),'sentence audio handlers missing');
-console.log('PASS: canonical routes, Story Castle integration, no Yummy/Ocean/Animal override and phrase audio');
+
+assert(html.includes('window.STORY=STORY'), 'built-in stories must be exposed to later classic scripts');
+assert(html.includes('window.STORY.push(...PACK_STORIES()'), 'content-pack story import must use the shared story registry');
+assert(html.includes('window.STORY.length=4'), 'content-pack replacement must reset the shared story registry');
+assert(product.includes("buildWorld('story','story')"), 'Story Castle must remain active');
+assert(product.indexOf("buildWorld('story','story')")===product.lastIndexOf("buildWorld('story','story')"), 'Story Castle must be built only once');
+assert(product.includes("const custom=key==='story'?LE_REGISTRY.flatMap"), 'Story Castle must retain imported-story registry integration');
+
+console.log('PASS: canonical routes, shared story registry, single Story Castle render, no Yummy/Ocean/Animal override and phrase audio');
