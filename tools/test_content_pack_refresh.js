@@ -50,6 +50,8 @@ assert.strictEqual(builtinSaves,1);
 assert.strictEqual(builtinSandbox.leInstallBuiltinPacks(),false,'bundled packs must not be duplicated on later launches');
 assert.strictEqual(builtinRegistry.length,1);
 assert(html.includes('leImportPack(raw)'), 'manual import must call the active content registry importer');
+assert(html.includes("$('exportPackBtn').onclick=leExportPack"), 'manual export must read from the active content registry');
+assert(!html.includes("$('exportPackBtn').onclick=packExport"), 'manual export must not read the legacy pack registry');
 assert(!html.includes('const raw=JSON.parse(await f.text());packImport(raw)'), 'manual import must not call the legacy importer');
 assert(html.includes('if(!pack.builtIn)row.append(remove)'), 'bundled content packs must not be removable from the parent UI');
 
