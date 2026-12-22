@@ -19,6 +19,11 @@ assert(html.includes('leSpeakWorldText(it.en)')&&html.includes('leSpeakWorldText
 
 assert(html.includes('window.LELegacyData=data'), 'legacy progress data must be exported before the IIFE closes');
 assert(html.includes('const data=window.LELegacyData;'), 'V2 layer must bind the shared legacy progress object');
+assert(html.indexOf('const $=id=>document.getElementById(id);')<html.indexOf("const data=window.LELegacyData;"), 'V2 DOM helper must exist before any V2 startup DOM access');
+assert(html.indexOf('const v2All=()=>')<html.indexOf('<script src="assets/js/product-completion.js"></script>'), 'v2All must initialize before product-completion calls v2RenderLibrary');
+assert(html.includes("for(const [id,key] of [['animalWorld','animal'],['story','story'],['yummyWorld','yummy'],['oceanWorld','ocean']])"), 'all four world screens must be built after V2 initialization');
+assert(html.includes('const WORLD_MISSIONS={'), 'world mission catalogs must be initialized before their screens are built');
+
 assert(html.includes('window.LELegacySave=save')&&html.includes('window.LELegacyUpdateUI=updateUI')&&html.includes('window.LELegacyRecordDay=recordDay'), 'legacy progress callbacks must be exported for V2');
 assert(html.includes('leMergeProgressStats(v2,data);window.LELegacySave();window.LELegacyUpdateUI();'), 'V2 startup must use exported legacy persistence callbacks');
 assert(!html.includes('leMergeProgressStats(v2,data);save();updateUI();'), 'V2 startup must not call IIFE-private functions');
