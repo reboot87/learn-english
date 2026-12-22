@@ -270,6 +270,8 @@ window.LEScreen=screen;
 })();
 
 // V2 product features: data-driven curriculum, practice modes and spaced review.
+// The V2 layer is outside the legacy IIFE, so it needs its own DOM lookup helper.
+const $=id=>document.getElementById(id);
 // Bridge the legacy progress store across the IIFE boundary; keep its original save/update routines.
 const data=window.LELegacyData;
 const V2_COURSES=[
