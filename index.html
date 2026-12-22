@@ -373,7 +373,7 @@ $('startMission').onclick=()=>window.LEScreen('daily');
 
 // v2.4-v2.7: content asset registry, authoring tools, mastery scheduler and world missions.
 const LE_CONTENT_KEY='le_content_registry_v27', LE_MASTERY_KEY='le_mastery_v27';
-let LE_REGISTRY=[];try{LE_REGISTRY=JSON.parse(localStorage.getItem(LE_CONTENT_KEY)||'[]')}catch{LE_REGISTRY=[]} let LE_ASSET_MAP={};
+let LE_REGISTRY=[];try{const stored=JSON.parse(localStorage.getItem(LE_CONTENT_KEY)||'[]');LE_REGISTRY=Array.isArray(stored)?stored.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[]}catch{LE_REGISTRY=[]} let LE_ASSET_MAP={};
 function leLegacyPackToRegistry(pack){return{id:pack.id,name:pack.name||pack.id,version:1,courses:(pack.courses||[]).map(c=>({id:c.sourceId||String(c.id||'').replace('pack_'+pack.id+'_',''),title:c.title,en:c.en,emoji:c.emoji,color:c.color,world:c.world,words:c.words||[]})).filter(c=>c.id),stories:(pack.stories||[]).map(st=>({id:st.sourceId||String(st.id||'').replace('pack_'+pack.id+'_',''),title:st.title,pages:st.pages||[]})).filter(st=>st.id),assets:{},installedAt:pack.installedAt||Date.now()}}
 
 let LE_MASTERY={};try{LE_MASTERY=JSON.parse(localStorage.getItem(LE_MASTERY_KEY)||'{}')}catch{LE_MASTERY={}}
@@ -392,9 +392,12 @@ function leInstallBuiltinPacks(){
    const clean={id:p.pack.id,name:p.pack.name||p.pack.id,version:p.version,courses:p.courses,stories:p.stories,assets:p.assets||{},installedAt:Date.now(),builtIn:true};
    const i=LE_REGISTRY.findIndex(x=>x&&x.id===clean.id);
    if(i<0){LE_REGISTRY.push(clean);changed=true}
-   else if(LE_REGISTRY[i].builtIn){
+   else{
+    // A previous release may have imported this same pack as a user pack.
+    // Always reconcile the reserved built-in ID with the bundled source so
+    // upgraded devices receive new course metadata (including world routing).
     const old=LE_REGISTRY[i];
-    const same=old.version===clean.version&&JSON.stringify(old.courses)===JSON.stringify(clean.courses)&&JSON.stringify(old.stories)===JSON.stringify(clean.stories)&&JSON.stringify(old.assets||{})===JSON.stringify(clean.assets);
+    const same=old.builtIn===true&&old.version===clean.version&&JSON.stringify(old.courses)===JSON.stringify(clean.courses)&&JSON.stringify(old.stories)===JSON.stringify(clean.stories)&&JSON.stringify(old.assets||{})===JSON.stringify(clean.assets);
     if(!same){clean.installedAt=old.installedAt||clean.installedAt;LE_REGISTRY[i]=clean;changed=true}
    }
   }catch(err){console.error('内置内容包加载失败：',err)}
